@@ -100,6 +100,13 @@ pre.code .k{color:#c084fc} pre.code .s{color:#86efac} pre.code .n{color:#fbbf24}
 .tabs button{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:8px;cursor:pointer;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:13px}
 .tabs button.on{color:var(--text);border-color:var(--accent);background:rgba(56,189,248,.1)}
 
+/* ÍCONE DE DRONE + BOTÃO DE RESGATE */
+.ico{width:1.3em;height:1.3em;flex:none;vertical-align:-.28em}
+.btn.big{padding:12px 24px;font-size:16px;border-radius:12px;font-weight:700}
+.btn.big.idle{animation:pulsoBtn 1.8s infinite}
+.btn.big.rodando{background:var(--panel2);border-color:var(--accent);color:var(--text)}
+@keyframes pulsoBtn{0%{box-shadow:0 0 0 0 rgba(56,189,248,.55)}70%{box-shadow:0 0 0 14px rgba(56,189,248,0)}100%{box-shadow:0 0 0 0 rgba(56,189,248,0)}}
+.drone .top .ico{width:22px;height:22px}
 /* SIMULADOR */
 .sim{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
 @media(max-width:1060px){.sim{grid-template-columns:1fr}}
@@ -141,10 +148,21 @@ footer{padding:40px 0;color:var(--muted);font-size:14px;border-top:1px solid var
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="ico-drone" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M11 11L37 37M37 11L11 37" stroke-width="3.6"/>
+      <circle cx="9" cy="9" r="6.5" stroke-width="2.6"/><circle cx="39" cy="9" r="6.5" stroke-width="2.6"/>
+      <circle cx="9" cy="39" r="6.5" stroke-width="2.6"/><circle cx="39" cy="39" r="6.5" stroke-width="2.6"/>
+    </g>
+    <rect x="16" y="13.5" width="16" height="21" rx="5.5" fill="currentColor"/>
+    <circle cx="24" cy="18.5" r="2.4" fill="#0a1120"/>
+  </symbol>
+</defs></svg>
 
 <nav>
   <div class="wrap">
-    <div class="logo">🛰️ Rota<span>Viva</span></div>
+    <div class="logo"><svg class="ico" style="color:var(--accent)"><use href="#ico-drone"/></svg> Rota<span>Viva</span></div>
     <a class="lnk" href="#cenario">1 · Cenário</a>
     <a class="lnk" href="#motor">2 · Motor Lógico</a>
     <a class="lnk" href="#arquitetura">3 · Arquitetura</a>
@@ -167,7 +185,7 @@ footer{padding:40px 0;color:var(--muted);font-size:14px;border-top:1px solid var
     </div>
     <a class="btn pri" href="#simulador">▶ Abrir o simulador</a>
     <a class="btn" href="#motor">Ver como o algoritmo funciona</a>
-    <div class="team">Equipe: <b>Pedro Telles</b> · <b>Heitor Comini</b> · <b>Leonardo Sia</b> · <b>Lucas Poloni</b> &nbsp;|&nbsp; Disciplina: Teoria dos Grafos — UNISAL · 2026</div>
+    <div class="team">Equipe: <b>[Nome 1]</b> · <b>[Nome 2]</b> · <b>[Nome 3]</b> · <b>[Nome 4]</b> &nbsp;|&nbsp; Disciplina: Teoria dos Grafos — UNISAL · 2026</div>
   </div>
 </header>
 
@@ -188,7 +206,7 @@ footer{padding:40px 0;color:var(--muted);font-size:14px;border-top:1px solid var
 
     <h3>O problema real</h3>
     <div class="grid g3">
-      <div class="card"><h4>🚁 Drones já são usados…</h4><p>Defesa Civil e Corpos de Bombeiros usam drones, muitos com <b>câmera térmica</b>, para localizar desaparecidos e mapear áreas atingidas (ciclone de 2023 e enchente de 2024).</p></div>
+      <div class="card"><h4><svg class="ico" style="color:var(--accent)"><use href="#ico-drone"/></svg> Drones já são usados…</h4><p>Defesa Civil e Corpos de Bombeiros usam drones, muitos com <b>câmera térmica</b>, para localizar desaparecidos e mapear áreas atingidas (ciclone de 2023 e enchente de 2024).</p></div>
       <div class="card"><h4>✋ …mas a rota é planejada à mão</h4><p>O piloto traça o trajeto. Se aparece um helicóptero de resgate, um incêndio ou uma rede elétrica caída, a rota é refeita manualmente, e houve <b>relatos de drones interferindo nas operações aéreas</b> de resgate.</p></div>
       <div class="card"><h4>🔋 E a bateria é o limite</h4><p>Vento e chuva aumentam o consumo. Um drone que vai longe demais <b>cai antes de voltar</b>: perde-se o equipamento e a imagem, e fica um ponto cego na busca.</p></div>
     </div>
@@ -346,7 +364,7 @@ dist[origem] ← 0 ; fila ← { (0, origem) }
   <div class="wrap">
     <div class="sec-num">PILAR 4 · A VISUALIZAÇÃO INTERATIVA (A PRÁTICA)</div>
     <h2>Simulador de missão: mude o cenário e veja o grafo ser recalculado</h2>
-    <p class="sub">Escolha uma ferramenta e <b>clique ou arraste no mapa</b>. Diminua a bateria de um drone, coloque uma zona proibida no meio de uma rota, provoque uma pane. Os drones recalculam na hora.</p>
+    <p class="sub">Escolha uma ferramenta e <b>clique ou arraste no mapa</b>. Diminua a bateria de um drone, coloque uma zona proibida no meio de uma rota, provoque uma pane. Depois clique em <b>Iniciar resgate</b>: os drones decolam, desviam das zonas proibidas e recalculam na hora quando o cenário muda.</p>
 
     <div class="sim">
       <div class="stage">
@@ -358,7 +376,8 @@ dist[origem] ← 0 ; fila ← { (0, origem) }
           <button class="tool" data-t="borracha">🧽 Borracha</button>
         </div>
         <div class="toolbar">
-          <button class="btn sm pri" id="play">▶ Iniciar missão</button>
+          <button class="btn big pri idle" id="play"></button>
+          <button class="btn sm" id="reiniciar">↺ Reiniciar missão</button>
           <button class="btn sm danger" id="evFogo">🔥 Evento: zona proibida na rota</button>
           <button class="btn sm" id="evChuva">🌧️ Evento: frente de chuva</button>
           <button class="btn sm" id="evVit">➕ Nova vítima</button>
@@ -683,7 +702,7 @@ const batIni = { 1: 100, 2: 80, 3: 55 };
 function resetDrones() {
   for (const d of drones) {
     Object.assign(d, { pos: base, prox: -1, t: 0, rota: [], bateria: batIni[d.id], ativo: true,
-      estado: 'parado', missao: null, alerta: '', voado: 0 });
+      estado: 'parado', missao: null, alerta: '', voado: 0, ang: -Math.PI / 2 });
   }
 }
 
@@ -734,10 +753,48 @@ function inicioCenario(msg) {
   g.tipo[base] = LIVRE;
   resetDrones();
   rodando = false; concluida = false; tempoMissao = 0; recalculos = 0; banner('');
-  document.getElementById('play').textContent = '▶ Iniciar missão';
+  rotuloPlay();
   logEl.innerHTML = '';
   log(msg, 'info');
   replanejar('Plano inicial', true);
+}
+
+/* ---------- Segurança de movimento ---------- */
+// Mesma regra do grafo (vizinhos): destino não pode ser zona de exclusão e a diagonal não pode cortar quina
+function arestaValida(u, v) {
+  const [c1, r1] = cr(u), [c2, r2] = cr(v);
+  if (u === v || Math.abs(c1 - c2) > 1 || Math.abs(r1 - r2) > 1) return false;
+  if (g.tipo[v] === BLOQ) return false;
+  if (c1 !== c2 && r1 !== r2 && (g.tipo[idx(c2, r1)] === BLOQ || g.tipo[idx(c1, r2)] === BLOQ)) return false;
+  return true;
+}
+function compGeom(u, v) {                       // comprimento geométrico do passo (para velocidade uniforme)
+  const [c1, r1] = cr(u), [c2, r2] = cr(v);
+  return (c1 !== c2 && r1 !== r2) ? Math.SQRT2 : 1;
+}
+function reiniciarMissao() {
+  resetDrones();
+  for (const v of vitimas) { v.resgatada = false; v.por = null; }
+  rodando = false; concluida = false; tempoMissao = 0; recalculos = 0; banner('');
+  log('Drones de volta à base: missão reiniciada com o mesmo cenário.', 'info');
+  replanejar('Plano inicial', true);
+  rotuloPlay();
+}
+let ultRotulo = '';
+function rotuloPlay() {
+  const btn = document.getElementById('play');
+  if (!btn) return;
+  let t;
+  if (concluida) t = '↺ Refazer resgate';
+  else if (rodando) t = '⏸ Pausar resgate';
+  else if (tempoMissao > 0) t = '▶ Continuar resgate';
+  else t = 'Iniciar resgate';
+  if (t !== ultRotulo) {
+    btn.innerHTML = (t === 'Iniciar resgate' ? '<svg class="ico"><use href="#ico-drone"/></svg>' : '') + t;
+    ultRotulo = t;
+  }
+  btn.classList.toggle('idle', !rodando && tempoMissao === 0 && !concluida);
+  btn.classList.toggle('rodando', rodando);
 }
 
 /* ---------- Planejamento ---------- */
@@ -800,9 +857,16 @@ function tick(dt) {
       continue;
     }
     if (d.prox < 0 && d.rota.length === 0 && (d.estado === 'indo' || (d.estado === 'voltando' && d.pos === base))) { chegou(d); continue; }
-    if (d.prox < 0 && d.rota.length > 0) { d.prox = d.rota.shift(); d.t = 0; }
+    if (d.prox < 0 && d.rota.length > 0) {
+      if (!arestaValida(d.pos, d.rota[0])) {      // rota ficou inválida (obstáculo novo): não voa, recalcula
+        d.rota = [];
+        replanejar('Trecho bloqueado à frente de ' + d.nome.slice(0, 2), true);
+        continue;
+      }
+      d.prox = d.rota.shift(); d.t = 0;
+    }
     if (d.prox >= 0) {
-      d.t += cfg.vel * dt;
+      d.t += cfg.vel * dt / compGeom(d.pos, d.prox);   // diagonal tem 1,41× o comprimento: mesma velocidade real
       if (d.t >= 1) {
         const w = pesoAresta(d.pos, d.prox);
         d.bateria -= w / cfg.alcance * 100;
@@ -860,7 +924,14 @@ let cel = 30, ferramenta = 'bloq', pintando = false, mudancas = 0, modoPintura =
 function protegida(i) {
   if (i === base) return true;
   if (vitimas.some(v => v.idx === i && !v.resgatada)) return true;
-  return drones.some(d => d.pos === i || d.prox === i);
+  return drones.some(d => {
+    if (d.pos === i || d.prox === i) return true;
+    if (d.prox >= 0) {                              // diagonal em voo: as duas quinas não podem fechar
+      const [c1, r1] = cr(d.pos), [c2, r2] = cr(d.prox);
+      if (c1 !== c2 && r1 !== r2) return i === idx(c2, r1) || i === idx(c1, r2);
+    }
+    return false;
+  });
 }
 function celulaDoEvento(e) {
   const r = canvas.getBoundingClientRect();
@@ -971,11 +1042,14 @@ document.getElementById('evVit').onclick = () => {
 };
 document.getElementById('cenPadrao').onclick = cenarioPadrao;
 document.getElementById('cenAleat').onclick = cenarioAleatorio;
-document.getElementById('play').onclick = e => {
+document.getElementById('play').onclick = () => {
+  if (concluida) { reiniciarMissao(); rodando = true; log('Resgate iniciado: drones decolando.', 'info'); rotuloPlay(); return; }
+  const primeira = tempoMissao === 0 && !rodando;
   rodando = !rodando;
-  e.target.textContent = rodando ? '⏸ Pausar' : '▶ Continuar';
-  log(rodando ? 'Missão em andamento.' : 'Simulação pausada.', 'info');
+  log(rodando ? (primeira ? 'Resgate iniciado: drones decolando.' : 'Resgate retomado.') : 'Simulação pausada.', 'info');
+  rotuloPlay();
 };
+document.getElementById('reiniciar').onclick = reiniciarMissao;
 document.querySelectorAll('#tools .tool').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tools .tool').forEach(x => x.classList.remove('on'));
   b.classList.add('on'); ferramenta = b.dataset.t;
@@ -998,7 +1072,7 @@ function montarDronesUI() {
     const el = document.createElement('div');
     el.className = 'drone'; el.id = 'dr' + d.id;
     el.innerHTML =
-      '<div class="top"><span class="dot" style="background:' + d.cor + '"></span>' + d.nome +
+      '<div class="top"><svg class="ico" style="color:' + d.cor + '"><use href="#ico-drone"/></svg>' + d.nome +
       '<span class="st" id="st' + d.id + '"></span></div>' +
       '<div class="row">🔋<input type="range" min="0" max="100" id="bt' + d.id + '"><span class="bat" id="bv' + d.id + '"></span>' +
       '<button class="btn sm danger" id="pn' + d.id + '">Pane</button></div>';
@@ -1162,23 +1236,88 @@ function desenhar(tempo) {
     ctx.fillText(v.inacessivel ? '?' : 'V' + v.id, x, y + 1);
   }
 
-  // drones
-  drones.forEach((d, k) => {
+  // drones (quadricóptero visto de cima)
+  const dtR = Math.min(.1, Math.max(0, (tempo - tAntR) / 1000)); tAntR = tempo;
+  const pos = drones.map((d, k) => {
     let [x, y] = posDrone(d);
     const naBase = d.pos === base && d.prox < 0;
-    if (naBase) { const off = [[-.36, -.36], [.36, -.36], [0, .4]][k]; x += off[0] * cel; y += off[1] * cel; }
-    const R = cel * (naBase ? .22 : .3);
-    if (d.id === selecionado) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; circ(x, y, R + 6); ctx.stroke(); }
-    const morto = !d.ativo || d.estado === 'caido';
-    ctx.fillStyle = morto ? '#475569' : d.cor; circ(x, y, R); ctx.fill();
-    // anel de bateria
-    const b = Math.max(0, d.bateria) / 100;
-    ctx.strokeStyle = b > .5 ? '#22c55e' : b > .2 ? '#f59e0b' : '#ef4444'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(x, y, R + 2.5, -Math.PI / 2, -Math.PI / 2 + b * Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = morto ? '#e2e8f0' : '#0a1120'; ctx.font = 'bold ' + (cel * .3) + 'px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(morto ? '✕' : String(d.id), x, y + 1);
-    if (d.alerta) { ctx.fillStyle = '#ef4444'; ctx.font = 'bold ' + (cel * .4) + 'px Inter, sans-serif'; ctx.fillText('!', x + R + 6, y - R); }
+    if (naBase) { const off = [[-.58, -.42], [.58, -.42], [0, .62]][k]; x += off[0] * cel; y += off[1] * cel; }
+    return { x: x, y: y, naBase: naBase };
   });
+  // separação visual: drones em altitudes diferentes não se sobrepõem na tela (só desenho, não altera as rotas)
+  for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
+    if (pos[i].naBase && pos[j].naBase) continue;
+    const dx = pos[j].x - pos[i].x, dy = pos[j].y - pos[i].y, dist = Math.hypot(dx, dy), lim = .85 * cel;
+    if (dist >= lim) continue;
+    const ux = dist > .001 ? dx / dist : 1, uy = dist > .001 ? dy / dist : 0, push = Math.min(.14 * cel, (lim - dist) / 2);
+    pos[i].x -= ux * push; pos[i].y -= uy * push; pos[j].x += ux * push; pos[j].y += uy * push;
+  }
+  drones.forEach((d, k) => {
+    const { x, y, naBase } = pos[k];
+    // vira suavemente para a direção do voo
+    if (d.prox >= 0) {
+      const [ax, ay] = centro(d.pos), [bx, by] = centro(d.prox);
+      let df = Math.atan2(by - ay, bx - ax) - d.ang;
+      while (df > Math.PI) df -= 2 * Math.PI;
+      while (df < -Math.PI) df += 2 * Math.PI;
+      d.ang += df * Math.min(1, dtR * 12);
+    }
+    const morto = !d.ativo || d.estado === 'caido';
+    const voando = rodando && !morto && (d.prox >= 0 || d.estado === 'indo' || d.estado === 'voltando');
+    desenharDrone(x, y, naBase ? .72 : 1, d, morto, voando, tempo);
+  });
+}
+// Quadricóptero: 4 braços, 4 hélices girando, corpo colorido, câmera na frente, sombra no chão
+let tAntR = 0;
+function desenharDrone(x, y, esc, d, morto, voando, tempo) {
+  const bob = voando ? 1 + .05 * Math.sin(tempo / 130 + d.id) : 1;
+  const S = cel * .43 * esc * bob;
+  const cor = morto ? '#475569' : d.cor;
+  if (d.id === selecionado) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); circ(x, y, S * 1.5); ctx.stroke(); ctx.setLineDash([]); }
+  // sombra
+  ctx.fillStyle = 'rgba(0,0,0,' + (voando ? .38 : .22) + ')';
+  ctx.beginPath(); ctx.ellipse(x + S * (voando ? .22 : .08), y + S * (voando ? .3 : .12), S * .85, S * .55, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(d.ang + Math.PI / 2);
+  const P = [[-.62, -.62], [.62, -.62], [-.62, .62], [.62, .62]];
+  // braços
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#0b1324'; ctx.lineWidth = S * .24;
+  ctx.beginPath(); ctx.moveTo(-.62 * S, -.62 * S); ctx.lineTo(.62 * S, .62 * S); ctx.moveTo(.62 * S, -.62 * S); ctx.lineTo(-.62 * S, .62 * S); ctx.stroke();
+  ctx.strokeStyle = morto ? '#64748b' : '#cbd5e1'; ctx.lineWidth = S * .13;
+  ctx.beginPath(); ctx.moveTo(-.62 * S, -.62 * S); ctx.lineTo(.62 * S, .62 * S); ctx.moveTo(.62 * S, -.62 * S); ctx.lineTo(-.62 * S, .62 * S); ctx.stroke();
+  // hélices
+  P.forEach(([px, py], n) => {
+    const cx = px * S, cy = py * S, rr0 = S * .33;
+    ctx.fillStyle = voando ? 'rgba(226,232,240,.20)' : 'rgba(148,163,184,.14)';
+    ctx.strokeStyle = voando ? 'rgba(241,245,249,.75)' : 'rgba(148,163,184,.55)'; ctx.lineWidth = 1.2;
+    circ(cx, cy, rr0); ctx.fill(); ctx.stroke();
+    const a = voando ? tempo / 28 * (n % 2 ? 1 : -1) : (n * .7 + .3);
+    ctx.strokeStyle = voando ? 'rgba(241,245,249,.9)' : '#64748b'; ctx.lineWidth = S * .09;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * rr0 * .92, cy + Math.sin(a) * rr0 * .92); ctx.lineTo(cx - Math.cos(a) * rr0 * .92, cy - Math.sin(a) * rr0 * .92);
+    ctx.moveTo(cx + Math.cos(a + Math.PI / 2) * rr0 * .92, cy + Math.sin(a + Math.PI / 2) * rr0 * .92); ctx.lineTo(cx - Math.cos(a + Math.PI / 2) * rr0 * .92, cy - Math.sin(a + Math.PI / 2) * rr0 * .92);
+    ctx.stroke();
+    ctx.fillStyle = '#0b1324'; circ(cx, cy, S * .07); ctx.fill();
+  });
+  // corpo
+  ctx.fillStyle = cor; ctx.strokeStyle = '#0b1324'; ctx.lineWidth = 1.5;
+  rr(-.37 * S, -.47 * S, .74 * S, .94 * S, S * .27); ctx.fill(); ctx.stroke();
+  // câmera / frente
+  ctx.fillStyle = morto ? '#94a3b8' : '#0a1120'; circ(0, -.3 * S, S * .13); ctx.fill();
+  ctx.fillStyle = '#fff'; circ(-.035 * S, -.335 * S, S * .04); ctx.fill();
+  ctx.restore();
+  // anel de bateria
+  const b = Math.max(0, d.bateria) / 100, R = S * 1.24;
+  ctx.strokeStyle = 'rgba(15,23,42,.55)'; ctx.lineWidth = 3; circ(x, y, R); ctx.stroke();
+  ctx.strokeStyle = b > .5 ? '#22c55e' : b > .2 ? '#f59e0b' : '#ef4444'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + b * Math.PI * 2); ctx.stroke();
+  // etiqueta com o número do drone
+  const lx = x + S * .95, ly = y + S * .95, lr = Math.max(cel * .15, S * .38);
+  ctx.fillStyle = '#0a1120'; ctx.strokeStyle = cor; ctx.lineWidth = 1.5; circ(lx, ly, lr); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = morto ? '#e2e8f0' : cor; ctx.font = 'bold ' + (lr * 1.15) + 'px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(morto ? '✕' : String(d.id), lx, ly + 1);
+  if (d.alerta) { ctx.fillStyle = '#ef4444'; ctx.font = 'bold ' + (cel * .42) + 'px Inter, sans-serif'; ctx.fillText('!', x + S * 1.2, y - S * 1.0); }
+  if (d.estado === 'carregando') { ctx.fillStyle = '#fde047'; ctx.font = 'bold ' + (cel * .34) + 'px Inter, sans-serif'; ctx.fillText('⚡', x - S * 1.0, y - S * 1.0); }
 }
 function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -1189,7 +1328,7 @@ function loop(agora) {
   tick(dt);
   desenhar(agora);
   if (agora - ultUI > 100) {
-    atualizarDronesUI(); ultUI = agora;
+    atualizarDronesUI(); rotuloPlay(); ultUI = agora;
     document.getElementById('mTempo').textContent = Math.round(tempoMissao) + ' s';
     document.getElementById('mVit').textContent = vitimas.filter(v => v.resgatada).length + '/' + vitimas.length;
   }
