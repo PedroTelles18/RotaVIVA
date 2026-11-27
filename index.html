@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RotaViva — Enxame de Drones para Busca e Salvamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1120; --bg2:#0e1729; --panel:#111c31; --panel2:#15223b; --border:#22314f;
+  --text:#e8eef8; --muted:#9fb0c8; --accent:#38bdf8; --accent2:#0ea5e9;
+  --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --purple:#a78bfa;
+  --d1:#38bdf8; --d2:#f472b6; --d3:#facc15;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;font-size:16px}
+a{color:var(--accent)}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(10,17,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:58px;overflow-x:auto;white-space:nowrap}
+nav .logo{font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:8px;margin-right:8px}
+nav .logo span{color:var(--accent)}
+nav a.lnk{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:6px 2px;border-bottom:2px solid transparent}
+nav a.lnk:hover,nav a.lnk.on{color:var(--text);border-color:var(--accent)}
+
+/* HERO */
+header.hero{padding:70px 0 50px;background:radial-gradient(900px 400px at 80% 0%,rgba(56,189,248,.13),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(167,139,250,.10),transparent 60%)}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);padding:4px 10px;border-radius:99px}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.08;margin:16px 0 14px;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{font-size:clamp(16px,2vw,20px);color:var(--muted);max-width:820px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 28px}
+.chip{font-size:13px;padding:5px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--border);color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;font-family:inherit;transition:.15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.pri{background:var(--accent2);border-color:var(--accent2);color:#04121f}
+.btn.pri:hover{background:var(--accent)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.danger{border-color:rgba(239,68,68,.5);color:#fecaca}
+.btn.on{background:rgba(239,68,68,.18);border-color:var(--danger)}
+.team{margin-top:26px;color:var(--muted);font-size:14px}
+
+/* SECTIONS */
+section{padding:70px 0;border-top:1px solid var(--border)}
+section:nth-of-type(even){background:var(--bg2)}
+.sec-num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--accent);font-size:13px;font-weight:600;letter-spacing:1px}
+h2{font-size:clamp(26px,3.4vw,38px);margin:6px 0 10px;letter-spacing:-.5px;line-height:1.15}
+h3{font-size:20px;margin:28px 0 10px}
+.sub{color:var(--muted);max-width:860px;font-size:17px;margin-bottom:26px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+@media(min-width:600px) and (max-width:900px){.g4{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.stat .n{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.stat .l{color:var(--muted);font-size:14px;margin-top:4px}
+.src{font-size:12px;color:#7d8ca3;margin-top:10px}
+.callout{border-left:4px solid var(--accent);background:rgba(56,189,248,.07);padding:16px 20px;border-radius:0 12px 12px 0;margin:22px 0;font-size:17px}
+.callout.warn{border-color:var(--warn);background:rgba(245,158,11,.07)}
+ul.clean{padding-left:20px;margin:8px 0} ul.clean li{margin:6px 0;color:var(--muted)} ul.clean li b{color:var(--text)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+tr.best td{background:rgba(34,197,94,.08)}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius)}
+.ok{color:var(--ok)} .bad{color:var(--danger)} .mid{color:var(--warn)}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--border)}
+
+/* MINI GRAFO */
+.mini{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+@media(max-width:980px){.mini{grid-template-columns:1fr}}
+#miniSvg{width:100%;height:auto;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius)}
+.stepmsg{min-height:74px;font-size:15.5px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:12px 0}
+.stepmsg b{color:var(--accent)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fila{display:flex;gap:6px;flex-wrap:wrap;min-height:30px}
+.fila span{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:13px;background:var(--panel2);border:1px solid var(--border);padding:3px 8px;border-radius:6px}
+.fila span:first-child{border-color:var(--warn);color:var(--warn)}
+label.tg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer}
+pre.code{background:#070d19;border:1px solid var(--border);border-radius:12px;padding:16px;overflow:auto;font-size:13px;line-height:1.55;max-height:520px;margin:0}
+pre.code .k{color:#c084fc} pre.code .s{color:#86efac} pre.code .n{color:#fbbf24} pre.code .c{color:#64748b;font-style:italic}
+
+/* ARQUITETURA */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.flow .box{flex:1 1 150px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;position:relative}
+.flow .box b{display:block;font-size:14px;margin-bottom:4px}
+.flow .box small{color:var(--muted);font-size:12.5px;display:block;line-height:1.45}
+.flow .box .fn{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--accent);margin-top:6px}
+.flow .arr{align-self:center;color:var(--accent);font-size:22px}
+@media(max-width:900px){.flow .arr{transform:rotate(90deg);width:100%;text-align:center}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:8px;cursor:pointer;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:13px}
+.tabs button.on{color:var(--text);border-color:var(--accent);background:rgba(56,189,248,.1)}
+
+/* SIMULADOR */
+.sim{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+@media(max-width:1060px){.sim{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.tool{border:1px solid var(--border);background:var(--bg);color:var(--text);padding:7px 11px;border-radius:9px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500}
+.tool.on{border-color:var(--accent);background:rgba(56,189,248,.14)}
+.canvasWrap{position:relative}
+canvas#mapa{width:100%;display:block;border-radius:10px;cursor:crosshair;touch-action:none}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(10,17,32,.92);border:1px solid var(--ok);color:#bbf7d0;padding:8px 16px;border-radius:10px;font-weight:600;font-size:14px;display:none;white-space:nowrap}
+.hint{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.side{display:flex;flex-direction:column;gap:12px}
+.pcard{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.pcard h5{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.drone{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg);cursor:pointer}
+.drone.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.drone .top{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.drone .dot{width:12px;height:12px;border-radius:50%}
+.drone .st{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
+.drone .row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.drone input[type=range]{flex:1}
+.bat{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;width:44px;text-align:right;color:var(--text)}
+input[type=range]{accent-color:var(--accent)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.metric .v{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:18px;font-weight:600}
+.metric .t{font-size:11.5px;color:var(--muted)}
+.cfg{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
+.cfg b{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--text);font-weight:600}
+#log{max-height:230px;overflow:auto;font-size:12.5px;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;display:flex;flex-direction:column;gap:4px}
+#log div{padding:4px 8px;border-radius:6px;background:var(--bg);border-left:3px solid var(--border);color:#cbd5e1}
+#log .info{border-color:var(--accent)} #log .warn{border-color:var(--warn)} #log .ok{border-color:var(--ok)} #log .danger{border-color:var(--danger)}
+#log .tm{color:#64748b;margin-right:6px}
+
+footer{padding:40px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--border)}
+.refs li{margin:8px 0;color:var(--muted);font-size:14.5px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">🛰️ Rota<span>Viva</span></div>
+    <a class="lnk" href="#cenario">1 · Cenário</a>
+    <a class="lnk" href="#motor">2 · Motor Lógico</a>
+    <a class="lnk" href="#arquitetura">3 · Arquitetura</a>
+    <a class="lnk" href="#simulador">4 · Simulador</a>
+    <a class="lnk" href="#planejamento">Planejamento &amp; Mercado</a>
+    <a class="lnk" href="#referencias">Referências</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Teoria dos Grafos · ADC2 · Tema 1 — Enxames de VANTs em Busca e Salvamento</span>
+    <h1>Drones que <em>recalculam a rota</em><br>no instante em que o céu fecha.</h1>
+    <p class="lead">O <b>RotaViva</b> coordena um enxame de drones de resgate em uma área alagada. A área vira um <b>grafo</b>, e o <b>algoritmo de Dijkstra</b> decide qual drone vai até qual vítima, por qual caminho e quando voltar para recarregar. Quando surge uma zona de exclusão aérea, tudo é recalculado em cerca de 1 milissegundo.</p>
+    <div class="chips">
+      <span class="chip">📐 Grafo ponderado (416 vértices)</span>
+      <span class="chip">⚙️ Dijkstra + Heap binário</span>
+      <span class="chip">🔋 Garantia de retorno à base</span>
+      <span class="chip">🌐 HTML + JavaScript puro · GitHub Pages</span>
+    </div>
+    <a class="btn pri" href="#simulador">▶ Abrir o simulador</a>
+    <a class="btn" href="#motor">Ver como o algoritmo funciona</a>
+    <div class="team">Equipe: <b>[Nome 1]</b> · <b>[Nome 2]</b> · <b>[Nome 3]</b> · <b>[Nome 4]</b> &nbsp;|&nbsp; Disciplina: Teoria dos Grafos — UNISAL · 2026</div>
+  </div>
+</header>
+
+<!-- ================= 1. CENÁRIO ================= -->
+<section id="cenario">
+  <div class="wrap">
+    <div class="sec-num">PILAR 1 · O CENÁRIO (STORYTELLING)</div>
+    <h2>Maio de 2024: a maior tragédia climática da história do Rio Grande do Sul</h2>
+    <p class="sub">As enchentes atingiram quase todo o estado. Em uma operação desse tamanho, cada minuto que um drone gasta voando para o lugar errado, ou voltando sem bateria, é um minuto a menos para encontrar alguém.</p>
+
+    <div class="grid g4">
+      <div class="card stat"><div class="n" style="color:var(--danger)">184</div><div class="l">óbitos confirmados</div></div>
+      <div class="card stat"><div class="n" style="color:var(--warn)">2,39 mi</div><div class="l">pessoas afetadas</div></div>
+      <div class="card stat"><div class="n">478 <span style="font-size:18px;color:var(--muted)">/ 497</span></div><div class="l">municípios atingidos</div></div>
+      <div class="card stat"><div class="n" style="color:var(--purple)">25</div><div class="l">pessoas ainda desaparecidas</div></div>
+    </div>
+    <div class="src">Fonte: Defesa Civil do RS, balanço de 24/04/2025. Até 13/05/2024 mais de 76 mil pessoas tinham sido resgatadas por cerca de 27,6 mil agentes públicos (IHU/Unisinos).</div>
+
+    <h3>O problema real</h3>
+    <div class="grid g3">
+      <div class="card"><h4>🚁 Drones já são usados…</h4><p>Defesa Civil e Corpos de Bombeiros usam drones, muitos com <b>câmera térmica</b>, para localizar desaparecidos e mapear áreas atingidas (ciclone de 2023 e enchente de 2024).</p></div>
+      <div class="card"><h4>✋ …mas a rota é planejada à mão</h4><p>O piloto traça o trajeto. Se aparece um helicóptero de resgate, um incêndio ou uma rede elétrica caída, a rota é refeita manualmente, e houve <b>relatos de drones interferindo nas operações aéreas</b> de resgate.</p></div>
+      <div class="card"><h4>🔋 E a bateria é o limite</h4><p>Vento e chuva aumentam o consumo. Um drone que vai longe demais <b>cai antes de voltar</b>: perde-se o equipamento e a imagem, e fica um ponto cego na busca.</p></div>
+    </div>
+
+    <div class="callout"><b>A pergunta que o RotaViva responde:</b> com um mapa cheio de zonas proibidas e áreas de vento forte, e drones com baterias diferentes, <b>qual drone deve ir até qual vítima, por qual caminho, sem que nenhum fique sem bateria antes de voltar à base?</b> E como responder de novo, sozinho, toda vez que o cenário muda?</div>
+
+    <h3>Impacto direto</h3>
+    <div class="grid g2">
+      <div class="card"><h4>👥 Sociedade</h4><p>Busca mais rápida significa mais vítimas encontradas nas primeiras horas. Rotas automáticas também liberam o piloto para analisar as imagens em vez de redesenhar trajetos.</p></div>
+      <div class="card"><h4>🏭 Indústria</h4><p>A mesma lógica serve a operadoras de drones, concessionárias de energia (inspeção de linhas após temporais), seguradoras (vistoria de sinistros) e logística de entregas com zonas aéreas restritas.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. MOTOR LÓGICO ================= -->
+<section id="motor">
+  <div class="wrap">
+    <div class="sec-num">PILAR 2 · O MOTOR LÓGICO (A MATEMÁTICA)</div>
+    <h2>Algoritmo de Dijkstra: o caminho de menor custo em um grafo ponderado</h2>
+    <p class="sub">Transformamos o mapa em um grafo e procuramos o caminho mais barato em <b>energia</b>, e não apenas o mais curto em metros.</p>
+
+    <div class="grid g3">
+      <div class="card"><h4>⬛ Vértices</h4><p>A área de busca é dividida em uma grade de <b>26 × 16 = 416 células</b>. Cada célula é um vértice: um ponto onde o drone pode estar.</p></div>
+      <div class="card"><h4>↔️ Arestas</h4><p>Cada célula se liga às <b>8 vizinhas</b> (incluindo diagonais). Zona de exclusão aérea = vértice removido. O drone não pode “cortar a quina” de uma zona proibida.</p></div>
+      <div class="card"><h4>⚖️ Pesos</h4><p>Peso = distância × consumo. Passo reto = 1, diagonal = √2 ≈ 1,41. Em área de <b>chuva forte/fumaça</b> o consumo triplica (×3). Todos os pesos são <b>≥ 0</b>.</p></div>
+    </div>
+
+    <h3>Como o Dijkstra pensa (explicação para leigos)</h3>
+    <div class="callout">Imagine uma mancha de tinta se espalhando a partir da base. A tinta sempre avança primeiro para o ponto <b>mais barato de alcançar</b>. Quando a tinta chega a um ponto, temos certeza de que aquele é o menor custo possível até ali, porque qualquer outro caminho passaria por pontos ainda mais caros. Repetindo isso, a tinta cobre o mapa inteiro, e cada ponto “lembra” de onde a tinta veio. É assim que reconstruímos a rota.</div>
+
+    <h3>Passo a passo interativo</h3>
+    <div class="mini">
+      <div>
+        <svg id="miniSvg" viewBox="0 0 560 300"></svg>
+        <div class="stepmsg" id="miniMsg"></div>
+        <div class="ctrls">
+          <button class="btn sm" id="mPrev">◀ Voltar</button>
+          <button class="btn sm pri" id="mNext">Próximo passo ▶</button>
+          <button class="btn sm" id="mAuto">▶▶ Automático</button>
+          <button class="btn sm" id="mReset">↺ Reiniciar</button>
+          <span class="mono" id="mCount" style="color:var(--muted);font-size:13px;margin-left:auto"></span>
+        </div>
+        <div class="ctrls" style="margin-top:10px;gap:18px">
+          <label class="tg"><input type="checkbox" id="mBlockC"> 🚫 Zona de exclusão em <b>C</b></label>
+          <label class="tg"><input type="checkbox" id="mStorm"> 🌧️ Tempestade na aresta <b>D–V</b> (peso 3 → 9)</label>
+        </div>
+      </div>
+      <div>
+        <div class="tbl"><table id="miniTbl"></table></div>
+        <h4 style="margin:16px 0 6px;font-size:14px;color:var(--muted)">FILA DE PRIORIDADE (menor custo sai primeiro)</h4>
+        <div class="fila" id="miniFila"></div>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:14px">Repare: a ligação direta Base→A custa 4, mas o algoritmo descobre que <b>Base→B→A custa 3</b>. Um método “guloso”, que só olha o próximo passo, erraria aqui.</p>
+      </div>
+    </div>
+
+    <h3>Pseudocódigo</h3>
+<pre class="code"><span class="k">para cada</span> vértice v: dist[v] ← ∞ ; anterior[v] ← nenhum
+dist[origem] ← 0 ; fila ← { (0, origem) }
+<span class="k">enquanto</span> fila não vazia:
+    (d, u) ← fila.retiraMenor()          <span class="c">// vértice aberto mais barato</span>
+    <span class="k">se</span> u já finalizado: <span class="k">continue</span>
+    marcar u como finalizado              <span class="c">// dist[u] agora é definitiva</span>
+    <span class="k">para cada</span> vizinho v de u com peso w:   <span class="c">// "relaxamento"</span>
+        <span class="k">se</span> d + w &lt; dist[v]:
+            dist[v] ← d + w ; anterior[v] ← u ; fila.insere(d + w, v)
+<span class="k">rota</span> = seguir anterior[] do destino até a origem e inverter</pre>
+
+    <h3>Por que o Dijkstra é o algoritmo exato para esta topologia?</h3>
+    <div class="tbl">
+      <table>
+        <tr><th>Algoritmo</th><th>Complexidade</th><th>Funciona aqui?</th><th>Motivo</th></tr>
+        <tr><td><b>BFS</b> (busca em largura)</td><td class="mono">O(V + E)</td><td class="bad">✗</td><td>Só serve para grafos <b>sem peso</b>: trataria a área de tempestade igual ao céu limpo e mandaria o drone pelo caminho que mais gasta bateria.</td></tr>
+        <tr class="best"><td><b>Dijkstra ✔ (escolhido)</b></td><td class="mono">O((V + E) log V)</td><td class="ok">✓</td><td>Pesos não negativos (energia nunca é “devolvida”). <b>Uma única execução calcula o custo até TODAS as vítimas</b>, o que precisamos para decidir qual drone atende quem.</td></tr>
+        <tr><td><b>A*</b></td><td class="mono">≈ Dijkstra com heurística</td><td class="mid">~</td><td>Ótimo para <b>um</b> destino. Com 7 vítimas, seriam 7 buscas por drone. Fica como evolução futura.</td></tr>
+        <tr><td><b>Bellman-Ford</b></td><td class="mono">O(V · E)</td><td class="mid">~</td><td>Aceita pesos negativos, que aqui não existem. Seria cerca de 1,3 milhão de operações contra ~14 mil do Dijkstra.</td></tr>
+        <tr><td><b>Floyd-Warshall</b></td><td class="mono">O(V³)</td><td class="bad">✗</td><td>416³ ≈ 72 milhões de operações a cada mudança no mapa, pesado demais para recalcular em tempo real.</td></tr>
+      </table>
+    </div>
+    <p class="src">V = 416 vértices, E ≈ 3.200 arestas direcionadas (grade de 8 vizinhos). Grafo não direcionado: o custo de ir de X até a base é igual ao de ir da base até X.</p>
+
+    <h3>Do caminho mínimo à missão: o planejador</h3>
+    <div class="grid g4">
+      <div class="card"><h4>1 · Dijkstra da base</h4><p>Uma execução a partir da base dá o <b>custo de volta</b> de qualquer ponto do mapa.</p></div>
+      <div class="card"><h4>2 · Dijkstra de cada drone</h4><p>Dá o <b>custo de ida</b> do drone até cada vítima.</p></div>
+      <div class="card"><h4>3 · Filtro de segurança</h4><p>Um par drone→vítima só é válido se <b>ida + volta ≤ bateria − reserva</b>. Nenhum drone fica sem energia para voltar.</p></div>
+      <div class="card"><h4>4 · Alocação gulosa</h4><p>Os pares mais baratos são atendidos primeiro, sem repetir drone nem vítima. Quem sobra volta para recarregar.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. ARQUITETURA ================= -->
+<section id="arquitetura">
+  <div class="wrap">
+    <div class="sec-num">PILAR 3 · A ARQUITETURA E O CÓDIGO (A IMPLEMENTAÇÃO)</div>
+    <h2>Como a solução foi construída nos bastidores</h2>
+    <p class="sub">Uma única página, sem servidor e sem bibliotecas de grafos: <b>implementamos o Dijkstra e a fila de prioridade do zero</b>. O código mostrado abaixo é lido da própria página em execução, ou seja, é exatamente o que está rodando no simulador.</p>
+
+    <div class="flow">
+      <div class="box"><b>🖱️ Entrada</b><small>Mouse/toque no mapa, sliders de bateria, botões de evento.</small><div class="fn">pintarCelula()</div></div>
+      <div class="arr">→</div>
+      <div class="box"><b>🗺️ Modelo (grafo)</b><small>Grade 26×16 em um <i>Uint8Array</i>. Arestas geradas sob demanda.</small><div class="fn">vizinhos()</div></div>
+      <div class="arr">→</div>
+      <div class="box"><b>⚙️ Motor</b><small>Dijkstra com heap binário (fila de prioridade).</small><div class="fn">dijkstra() · MinHeap</div></div>
+      <div class="arr">→</div>
+      <div class="box"><b>🧭 Planejador</b><small>Ida + volta ≤ bateria, alocação gulosa drone↔vítima.</small><div class="fn">planejarMissao()</div></div>
+      <div class="arr">→</div>
+      <div class="box"><b>⏱️ Simulador</b><small>Move drones, consome bateria, dispara recálculo em cada evento.</small><div class="fn">tick() · replanejar()</div></div>
+      <div class="arr">→</div>
+      <div class="box"><b>🎨 Renderização</b><small>Canvas 2D a 60 quadros/s, mapa de calor do Dijkstra.</small><div class="fn">desenhar()</div></div>
+    </div>
+
+    <h3>Estruturas de dados escolhidas</h3>
+    <div class="tbl">
+      <table>
+        <tr><th>Estrutura</th><th>Onde</th><th>Por quê</th></tr>
+        <tr><td><b>Grafo implícito</b> (grade em <code>Uint8Array</code>)</td><td>Mapa</td><td>Os vizinhos de uma célula são calculados na hora (linha ± 1, coluna ± 1). Uma <b>matriz de adjacência</b> teria 416² = 173 mil posições, quase todas vazias. Uma lista de adjacência teria que ser reconstruída a cada célula pintada. Com o grafo implícito, mudar o mapa custa O(1).</td></tr>
+        <tr><td><b>Heap binário mínimo</b></td><td>Fila de prioridade do Dijkstra</td><td>Retirar o menor e inserir custam O(log V). Uma lista comum custaria O(V) por retirada, e o algoritmo ficaria O(V²).</td></tr>
+        <tr><td><code>Float64Array dist[]</code> / <code>Int32Array prev[]</code></td><td>Resultado do Dijkstra</td><td>Arrays tipados com acesso O(1) e pouca memória. <code>prev[]</code> guarda “de onde viemos” para reconstruir a rota.</td></tr>
+        <tr><td><b>“Lazy deletion”</b> + <code>fechado[]</code></td><td>Dijkstra</td><td>Em vez de atualizar a prioridade dentro do heap (operação cara), inserimos de novo e ignoramos a entrada antiga ao retirá-la.</td></tr>
+        <tr><td><code>Map</code> / <code>Set</code></td><td>Planejador</td><td>Guardam qual drone já está ocupado e qual vítima já está reservada, em O(1).</td></tr>
+      </table>
+    </div>
+
+    <h3>Ferramentas e justificativa</h3>
+    <div class="grid g4">
+      <div class="card"><h4>JavaScript puro</h4><p>Roda no navegador do professor e no celular dos colegas, sem instalar nada. Sem bibliotecas: o algoritmo é nosso.</p></div>
+      <div class="card"><h4>Canvas 2D</h4><p>Desenha 416 células e a animação dos drones a 60 fps. SVG ficaria lento com tantos elementos se atualizando.</p></div>
+      <div class="card"><h4>SVG</h4><p>Usado só no grafo didático (6 vértices), em que precisamos de nitidez e rótulos.</p></div>
+      <div class="card"><h4>GitHub Pages</h4><p>Hospedagem gratuita com <b>link público</b>, exigência da entrega. Um único <code>index.html</code>.</p></div>
+    </div>
+
+    <h3>O código real</h3>
+    <div class="tabs" id="codeTabs">
+      <button class="on" data-f="dijkstra">dijkstra()</button>
+      <button data-f="MinHeap">class MinHeap</button>
+      <button data-f="vizinhos">vizinhos()</button>
+      <button data-f="planejarMissao">planejarMissao()</button>
+      <button data-f="caminho">caminho()</button>
+    </div>
+    <pre class="code" id="codeView"></pre>
+
+    <h3>O que acontece quando alguém pinta uma zona de exclusão</h3>
+    <ol class="clean" style="color:var(--muted)">
+      <li><code>pintarCelula()</code> muda <code>tipo[i] = BLOQUEADO</code>: o vértice some do grafo.</li>
+      <li><code>replanejar()</code> roda o Dijkstra a partir da base (custo de volta) e a partir de cada drone (custo de ida).</li>
+      <li><code>planejarMissao()</code> filtra os pares seguros (ida + volta ≤ bateria − reserva) e faz a alocação gulosa.</li>
+      <li><code>caminho()</code> reconstrói cada rota seguindo <code>prev[]</code>. No próximo quadro, o Canvas já mostra as rotas novas.</li>
+      <li>Tempo total medido no simulador: normalmente <b>menos de 1 ms</b> para 4 execuções completas do Dijkstra.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 4. SIMULADOR ================= -->
+<section id="simulador">
+  <div class="wrap">
+    <div class="sec-num">PILAR 4 · A VISUALIZAÇÃO INTERATIVA (A PRÁTICA)</div>
+    <h2>Simulador de missão: mude o cenário e veja o grafo ser recalculado</h2>
+    <p class="sub">Escolha uma ferramenta e <b>clique ou arraste no mapa</b>. Diminua a bateria de um drone, coloque uma zona proibida no meio de uma rota, provoque uma pane. Os drones recalculam na hora.</p>
+
+    <div class="sim">
+      <div class="stage">
+        <div class="toolbar" id="tools">
+          <button class="tool on" data-t="bloq">🚫 Zona de exclusão</button>
+          <button class="tool" data-t="turb">🌧️ Chuva/fumaça (×3)</button>
+          <button class="tool" data-t="vitima">🆘 Vítima</button>
+          <button class="tool" data-t="base">🏠 Mover base</button>
+          <button class="tool" data-t="borracha">🧽 Borracha</button>
+        </div>
+        <div class="toolbar">
+          <button class="btn sm pri" id="play">▶ Iniciar missão</button>
+          <button class="btn sm danger" id="evFogo">🔥 Evento: zona proibida na rota</button>
+          <button class="btn sm" id="evChuva">🌧️ Evento: frente de chuva</button>
+          <button class="btn sm" id="evVit">➕ Nova vítima</button>
+          <button class="btn sm" id="cenPadrao">↺ Cenário padrão</button>
+          <button class="btn sm" id="cenAleat">🎲 Cenário aleatório</button>
+        </div>
+        <div class="canvasWrap">
+          <canvas id="mapa"></canvas>
+          <div id="banner"></div>
+        </div>
+        <div class="hint mono" id="hover">Passe o mouse sobre o mapa para ver o custo calculado pelo Dijkstra até cada célula.</div>
+        <div class="legend">
+          <span><i style="background:#13203a;border:1px solid #2a3a5c"></i>Céu livre (peso 1)</span>
+          <span><i style="background:rgba(167,139,250,.55)"></i>Chuva/fumaça (peso ×3)</span>
+          <span><i style="background:rgba(239,68,68,.6)"></i>Zona de exclusão (sem vértice)</span>
+          <span><i style="background:var(--ok)"></i>Base</span>
+          <span><i style="background:var(--warn);border-radius:50%"></i>Vítima</span>
+          <span>— rota de ida &nbsp; - - retorno</span>
+        </div>
+        <label class="tg" style="margin-top:10px"><input type="checkbox" id="heat"> 🔬 Mostrar a exploração do Dijkstra (mapa de calor do drone selecionado)</label>
+      </div>
+
+      <div class="side">
+        <div class="pcard">
+          <h5>Enxame (clique para selecionar)</h5>
+          <div id="dronesUI"></div>
+        </div>
+        <div class="pcard">
+          <h5>Métricas em tempo real</h5>
+          <div class="metrics">
+            <div class="metric"><div class="v" id="mVit">0/0</div><div class="t">vítimas atendidas</div></div>
+            <div class="metric"><div class="v" id="mTempo">0 s</div><div class="t">tempo de missão</div></div>
+            <div class="metric"><div class="v" id="mRecalc">0</div><div class="t">recálculos do grafo</div></div>
+            <div class="metric"><div class="v" id="mMs">–</div><div class="t">último recálculo</div></div>
+            <div class="metric"><div class="v" id="mNos">–</div><div class="t">vértices explorados</div></div>
+            <div class="metric"><div class="v" id="mArestas">–</div><div class="t">arestas no grafo</div></div>
+          </div>
+        </div>
+        <div class="pcard">
+          <h5>Parâmetros</h5>
+          <div class="cfg">
+            <span>Velocidade</span><input type="range" id="cVel" min="1" max="12" value="4"><b id="vVel">4 cél/s</b>
+            <span>Reserva</span><input type="range" id="cRes" min="0" max="30" value="5"><b id="vRes">5%</b>
+            <span>Autonomia</span><input type="range" id="cAlc" min="30" max="140" value="70"><b id="vAlc">70</b>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Autonomia = custo total que um drone consegue voar com 100% de bateria. Reserva = bateria que nunca pode ser usada (margem de segurança).</p>
+        </div>
+        <div class="pcard">
+          <h5>Registro de eventos</h5>
+          <div id="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLANEJAMENTO / PRÉVIA ================= -->
+<section id="planejamento">
+  <div class="wrap">
+    <div class="sec-num">PLANEJAMENTO DO PROJETO (PRÉVIA 13/11)</div>
+    <h2>Temática, plataforma, entradas, resultados e mercado</h2>
+
+    <div class="grid g2">
+      <div class="card"><h4>🎯 Temática escolhida</h4><p><b>Tema 1 do catálogo: Enxames de VANTs em Busca e Salvamento.</b> Coordenar drones autônomos sobre uma área de desastre (enchente) para chegar às vítimas, recalculando rotas com Dijkstra quando surgem zonas de exclusão aérea.</p></div>
+      <div class="card"><h4>💻 Plataforma computacional</h4><p><b>GitHub Pages</b> com HTML + CSS + JavaScript puro (Canvas 2D e SVG). Acessível por link público, sem instalação, inclusive no celular. Algoritmos implementados sem bibliotecas externas.</p></div>
+    </div>
+
+    <h3>Variáveis de entrada</h3>
+    <div class="tbl">
+      <table>
+        <tr><th>Variável</th><th>Tipo / faixa</th><th>Efeito no grafo</th></tr>
+        <tr><td>Mapa da área de busca</td><td>Grade 26 × 16</td><td>416 vértices, até 8 arestas cada</td></tr>
+        <tr><td>Zonas de exclusão aérea</td><td>Células marcadas (mouse/evento)</td><td>Remove o vértice e todas as suas arestas</td></tr>
+        <tr><td>Áreas de chuva forte / fumaça</td><td>Células marcadas</td><td>Multiplica o peso das arestas por 3</td></tr>
+        <tr><td>Posição das vítimas e da base</td><td>Células do mapa</td><td>Destinos e origem do Dijkstra</td></tr>
+        <tr><td>Bateria de cada drone</td><td>0 – 100 %</td><td>Limita quais pares drone→vítima são viáveis</td></tr>
+        <tr><td>Estado do drone</td><td>Ativo / pane</td><td>Drone em pane sai do planejamento e a vítima dele é redistribuída</td></tr>
+        <tr><td>Reserva de segurança e autonomia</td><td>0 – 30 % · 30 – 140</td><td>Restrição: ida + volta ≤ bateria − reserva</td></tr>
+      </table>
+    </div>
+
+    <h3>Resultados esperados (saídas)</h3>
+    <div class="grid g3">
+      <div class="card"><h4>🧭 Rotas ótimas</h4><p>Caminho de menor custo energético de cada drone até a vítima designada e de volta à base.</p></div>
+      <div class="card"><h4>🤝 Alocação do enxame</h4><p>Qual drone atende qual vítima, quem volta para recarregar e quais vítimas estão inacessíveis ou fora de alcance.</p></div>
+      <div class="card"><h4>📊 Métricas</h4><p>Tempo de recálculo (ms), vértices explorados, número de recálculos, vítimas atendidas e tempo de missão.</p></div>
+    </div>
+
+    <h3>Soluções já existentes no mercado</h3>
+    <div class="grid g2">
+      <div class="card"><h4>DJI FlightHub 2 <span class="pill">comercial</span></h4><p>Plataforma em nuvem de gestão de frota: planejamento de rotas, transmissão ao vivo, anotações no mapa e mapeamento 2D/3D, com foco em segurança pública e inspeção. Funciona com os drones da linha Enterprise da própria DJI.</p></div>
+      <div class="card"><h4>UgCS — SPH Engineering <span class="pill">comercial</span></h4><p>Planejador de missões para várias marcas de drone. Tem padrões de busca prontos (quadrado expansivo, linha rastejante), importação de relevo e controle de vários drones ao mesmo tempo.</p></div>
+      <div class="card"><h4>AUSPEX <span class="pill">pesquisa · código aberto</span></h4><p>Framework acadêmico (2025) para planejamento e decisão de múltiplos drones em resgate. É modular e poderoso, mas voltado a pesquisadores e com infraestrutura complexa.</p></div>
+      <div class="card"><h4>Prática atual no Brasil <span class="pill">operação</span></h4><p>Drones (vários com câmera térmica) pilotados manualmente por equipes da Defesa Civil e dos Bombeiros, com rotas definidas pelo operador em campo.</p></div>
+    </div>
+
+    <h3>Onde o RotaViva se diferencia</h3>
+    <div class="grid g4">
+      <div class="card"><h4>⚡ Recálculo automático</h4><p>Zona proibida nova = rotas refeitas em cerca de 1 ms, sem o piloto redesenhar nada.</p></div>
+      <div class="card"><h4>🔋 Custo = energia</h4><p>Otimiza o consumo de bateria (chuva/fumaça pesam ×3), não apenas a distância.</p></div>
+      <div class="card"><h4>🏠 Garantia de retorno</h4><p>Só aceita missão se ida + volta couberem na bateria com reserva. A alocação do enxame é integrada.</p></div>
+      <div class="card"><h4>🔍 Caixa de vidro</h4><p>Independente de fabricante, roda no navegador e <b>mostra o algoritmo trabalhando</b>. Serve também como ferramenta de treinamento.</p></div>
+    </div>
+
+    <h3>Limitações e próximos passos</h3>
+    <ul class="clean">
+      <li><b>Vítimas conhecidas:</b> hoje partimos de pontos já sinalizados (chamados, câmera térmica). Próximo passo: varredura de área para descobrir vítimas, como uma variação do Caixeiro Viajante.</li>
+      <li><b>Mapa 2D em grade:</b> evoluir para mapas reais (OpenStreetMap) e altitude 3D.</li>
+      <li><b>Alocação gulosa:</b> é rápida, mas não é ótima no total. Poderíamos comparar com o algoritmo Húngaro (emparelhamento de custo mínimo).</li>
+      <li><b>A*</b> com heurística de distância para acelerar buscas de destino único.</li>
+    </ul>
+
+    <h3>Cronograma</h3>
+    <div class="tbl"><table>
+      <tr><th>Data</th><th>Entrega</th></tr>
+      <tr><td>23/10</td><td>Abertura da atividade, escolha do tema</td></tr>
+      <tr><td>13/11</td><td>Prévia: planejamento, plataforma, variáveis, resultados esperados, mercado e diferencial (esta seção)</td></tr>
+      <tr><td>até 27/11</td><td>Entrega final e seminário usando este site</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="referencias">
+  <div class="wrap">
+    <div class="sec-num">REFERÊNCIAS</div>
+    <h2>Fontes</h2>
+    <ol class="refs">
+      <li>DIJKSTRA, E. W. A note on two problems in connexion with graphs. <i>Numerische Mathematik</i>, v. 1, p. 269–271, 1959.</li>
+      <li>CORMEN, T. H. et al. <i>Algoritmos: Teoria e Prática</i>. 3. ed. Rio de Janeiro: Elsevier, 2012. Cap. 24 (Caminhos mínimos de fonte única).</li>
+      <li>Governo do RS / Defesa Civil. <a href="https://estado.rs.gov.br/defesa-civil-atualiza-balanco-das-enchentes-no-rs-24-4">Defesa Civil atualiza balanço das enchentes no RS (24/04/2025)</a>.</li>
+      <li>IHU Unisinos. <a href="https://ihu.unisinos.br/639421-enchentes-deixam-meio-milhao-de-gauchos-fora-de-casa-e-mais-de-2-milhoes-de-atingidos">Enchentes deixam meio milhão de gaúchos fora de casa (13/05/2024)</a>.</li>
+      <li>Governo do RS. <a href="https://www.estado.rs.gov.br/estado-utiliza-drones-para-localizar-desaparecidos-em-areas-atingidas-pelas-enchentes">Estado utiliza drones para localizar desaparecidos em áreas atingidas pelas enchentes</a>.</li>
+      <li>Revista Oeste. <a href="https://revistaoeste.com/brasil/drone-da-fab-cai-em-missao-de-resgate-no-rs/">Drone da FAB cai em missão de resgate no RS</a>.</li>
+      <li>Heliguy. <a href="https://www.heliguy.com/blogs/posts/dji-flighthub-2-vs-dji-flighthub/">Key Features of DJI FlightHub 2</a>.</li>
+      <li>SPH Engineering. <a href="https://www.sphengineering.com/news/high-altitude-search-and-rescue-with-ugcs-morris-hansen-image-based-sar-operations">High-Altitude Search and Rescue with UgCS</a>.</li>
+      <li>Frontiers in Robotics and AI (2025). <a href="https://www.frontiersin.org/journals/robotics-and-ai/articles/10.3389/frobt.2025.1583479/full">AUSPEX: an integrated open-source decision-making framework for UAVs in rescue missions</a>.</li>
+    </ol>
+  </div>
+</section>
+
+<footer><div class="wrap">RotaViva · Projeto acadêmico de Teoria dos Grafos · UNISAL 2026 · Código 100% aberto (HTML + JavaScript, sem bibliotecas de grafos).</div></footer>
+
+<script>
+/* =====================================================================
+   NÚCLEO DO ALGORITMO (grafo, heap, Dijkstra, planejador)
+   ===================================================================== */
+/*CORE-START*/
+const LIVRE = 0, BLOQ = 1, TURB = 2;
+const FATOR_TURB = 3;
+
+function criarGrade(cols, rows) {
+  return { cols: cols, rows: rows, tipo: new Uint8Array(cols * rows) };
+}
+
+function custoCelula(g, i) {
+  return g.tipo[i] === TURB ? FATOR_TURB : 1;
+}
+
+// Gera as arestas do vértice u sob demanda (grafo implícito, 8 direções)
+function vizinhos(g, u, visitar) {
+  const c = u % g.cols, r = (u / g.cols) | 0;
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      const nc = c + dc, nr = r + dr;
+      if (nc < 0 || nr < 0 || nc >= g.cols || nr >= g.rows) continue;
+      const v = nr * g.cols + nc;
+      if (g.tipo[v] === BLOQ) continue;                 // zona de exclusão: vértice não existe
+      const diagonal = dr !== 0 && dc !== 0;
+      if (diagonal && (g.tipo[r * g.cols + nc] === BLOQ || g.tipo[nr * g.cols + c] === BLOQ)) continue; // não corta quina
+      const passo = diagonal ? Math.SQRT2 : 1;
+      const peso = passo * (custoCelula(g, u) + custoCelula(g, v)) / 2;  // distância × consumo
+      visitar(v, peso);
+    }
+  }
+}
+
+// Fila de prioridade (heap binário mínimo): retirar o menor e inserir em O(log n)
+class MinHeap {
+  constructor() { this.chaves = []; this.valores = []; }
+  get size() { return this.chaves.length; }
+  push(chave, valor) {
+    const k = this.chaves, v = this.valores;
+    let i = k.length;
+    k.push(chave); v.push(valor);
+    while (i > 0) {                                 // sobe enquanto for menor que o pai
+      const p = (i - 1) >> 1;
+      if (k[p] <= k[i]) break;
+      [k[p], k[i]] = [k[i], k[p]]; [v[p], v[i]] = [v[i], v[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const k = this.chaves, v = this.valores;
+    const topo = [k[0], v[0]];
+    const ultK = k.pop(), ultV = v.pop();
+    if (k.length > 0) {
+      k[0] = ultK; v[0] = ultV;
+      let i = 0;
+      while (true) {                                // desce trocando com o menor filho
+        const e = 2 * i + 1, d = e + 1;
+        let m = i;
+        if (e < k.length && k[e] < k[m]) m = e;
+        if (d < k.length && k[d] < k[m]) m = d;
+        if (m === i) break;
+        [k[m], k[i]] = [k[i], k[m]]; [v[m], v[i]] = [v[i], v[m]];
+        i = m;
+      }
+    }
+    return topo;
+  }
+}
+
+// Dijkstra: menor custo da origem até TODOS os vértices do grafo
+function dijkstra(g, origem) {
+  const N = g.cols * g.rows;
+  const dist = new Float64Array(N).fill(Infinity);  // menor custo conhecido
+  const prev = new Int32Array(N).fill(-1);          // vértice anterior na rota
+  const ordem = new Int32Array(N).fill(-1);         // ordem em que foi finalizado
+  const fechado = new Uint8Array(N);                // 1 = distância definitiva
+  const fila = new MinHeap();
+  let explorados = 0;
+
+  dist[origem] = 0;
+  fila.push(0, origem);
+
+  while (fila.size > 0) {
+    const [d, u] = fila.pop();                      // vértice aberto mais barato
+    if (fechado[u]) continue;                       // entrada antiga ("lazy deletion")
+    fechado[u] = 1;
+    ordem[u] = explorados++;
+
+    vizinhos(g, u, (v, peso) => {                   // relaxamento da aresta u→v
+      const nd = d + peso;
+      if (nd < dist[v]) {
+        dist[v] = nd;
+        prev[v] = u;
+        fila.push(nd, v);
+      }
+    });
+  }
+  return { dist: dist, prev: prev, ordem: ordem, explorados: explorados };
+}
+
+// Reconstrói a rota seguindo prev[] do destino até a origem
+function caminho(prev, origem, destino) {
+  if (destino !== origem && prev[destino] === -1) return [];   // inalcançável
+  const rota = [];
+  for (let v = destino; v !== -1; v = prev[v]) rota.push(v);
+  return rota.reverse();                                        // origem → destino
+}
+
+// Decide qual drone atende qual vítima garantindo energia para voltar à base
+function planejarMissao(g, drones, vitimas, base, cfg) {
+  const voltar = dijkstra(g, base);       // grafo não direcionado: custo X→base = base→X
+  const execucoes = new Map();
+  const pares = [];
+  let explorados = voltar.explorados;
+
+  for (const dr of drones) {
+    if (!dr.ativo || dr.estado === 'caido') continue;
+    const origem = dr.prox >= 0 ? dr.prox : dr.pos;
+    const r = dijkstra(g, origem);
+    execucoes.set(dr.id, r);
+    explorados += r.explorados;
+    if (dr.estado === 'carregando') continue;                      // só decola com bateria cheia
+    const energia = (dr.bateria - cfg.reserva) / 100 * cfg.alcance; // custo que ainda pode gastar
+    for (const vt of vitimas) {
+      if (vt.resgatada) continue;
+      const ida = r.dist[vt.idx], volta = voltar.dist[vt.idx];
+      if (ida + volta <= energia) pares.push({ dr: dr, vt: vt, custo: ida, origem: origem });
+    }
+  }
+
+  // Alocação gulosa: os pares drone→vítima mais baratos são atendidos primeiro
+  pares.sort((a, b) => a.custo - b.custo);
+  const plano = new Map(), droneOcupado = new Set(), vitimaReservada = new Set();
+  for (const p of pares) {
+    if (droneOcupado.has(p.dr.id) || vitimaReservada.has(p.vt.id)) continue;
+    droneOcupado.add(p.dr.id);
+    vitimaReservada.add(p.vt.id);
+    const rota = caminho(execucoes.get(p.dr.id).prev, p.origem, p.vt.idx);
+    plano.set(p.dr.id, { tipo: 'vitima', alvo: p.vt.id, custo: p.custo, rota: rota });
+  }
+
+  // Quem ficou sem missão volta para a base (recarregar ou aguardar)
+  for (const dr of drones) {
+    if (plano.has(dr.id) || !execucoes.has(dr.id)) continue;
+    const origem = dr.prox >= 0 ? dr.prox : dr.pos;
+    const r = execucoes.get(dr.id);
+    if (origem === base) plano.set(dr.id, { tipo: 'base', custo: 0, rota: [base] });
+    else plano.set(dr.id, { tipo: 'base', custo: r.dist[base], rota: caminho(r.prev, origem, base) });
+  }
+  return { plano: plano, voltar: voltar, execucoes: execucoes, explorados: explorados };
+}
+/*CORE-END*/
+
+/* =====================================================================
+   SIMULADOR
+   ===================================================================== */
+const COLS = 26, ROWS = 16;
+const g = criarGrade(COLS, ROWS);
+const idx = (c, r) => r * COLS + c;
+const cr = i => [i % COLS, (i / COLS) | 0];
+
+const cfg = { reserva: 5, alcance: 70, vel: 4 };
+let base = idx(1, 8);
+let vitimas = [];
+let vitSeq = 1;
+let rodando = false, tempoMissao = 0, recalculos = 0, concluida = false;
+let ultimo = null;          // último resultado do planejador
+let selecionado = 1;
+let mostrarCalor = false;
+
+const drones = [
+  { id: 1, nome: 'D1 · Alfa',    cor: '#38bdf8' },
+  { id: 2, nome: 'D2 · Bravo',   cor: '#f472b6' },
+  { id: 3, nome: 'D3 · Charlie', cor: '#facc15' },
+];
+const batIni = { 1: 100, 2: 80, 3: 55 };
+
+function resetDrones() {
+  for (const d of drones) {
+    Object.assign(d, { pos: base, prox: -1, t: 0, rota: [], bateria: batIni[d.id], ativo: true,
+      estado: 'parado', missao: null, alerta: '', voado: 0 });
+  }
+}
+
+function pesoAresta(u, v) {
+  const [c1, r1] = cr(u), [c2, r2] = cr(v);
+  const passo = (c1 !== c2 && r1 !== r2) ? Math.SQRT2 : 1;
+  return passo * (custoCelula(g, u) + custoCelula(g, v)) / 2;
+}
+
+/* ---------- Cenários ---------- */
+function rect(tipo, c0, r0, c1, r1) {
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++)
+    if (c >= 0 && r >= 0 && c < COLS && r < ROWS) g.tipo[idx(c, r)] = tipo;
+}
+function cenarioPadrao() {
+  g.tipo.fill(LIVRE);
+  base = idx(1, 8);
+  rect(BLOQ, 8, 0, 9, 6);       // helicóptero de resgate operando
+  rect(BLOQ, 15, 9, 16, 15);    // rede elétrica caída
+  rect(BLOQ, 19, 3, 21, 5);     // incêndio
+  rect(TURB, 3, 11, 6, 14);     // fumaça
+  for (let c = 10; c <= 23; c++) for (let r = 0; r < ROWS; r++) {
+    const k = c - r; if (k >= 6 && k <= 8 && g.tipo[idx(c, r)] === LIVRE) g.tipo[idx(c, r)] = TURB; // faixa de chuva forte
+  }
+  vitSeq = 1;
+  vitimas = [[6, 3], [12, 2], [18, 7], [23, 1], [22, 10], [12, 12], [24, 14]]
+    .map(([c, r]) => novaVitima(idx(c, r)));
+  inicioCenario('Cenário padrão carregado: enchente no vale, 7 vítimas sinalizadas.');
+}
+function cenarioAleatorio() {
+  g.tipo.fill(LIVRE);
+  base = idx(1, 2 + Math.floor(Math.random() * 12));
+  for (let k = 0; k < 6; k++) {
+    const c = 4 + rnd(20), r = rnd(ROWS), w = 1 + rnd(3), h = 1 + rnd(5);
+    rect(Math.random() < .55 ? BLOQ : TURB, c, r, c + w, r + h);
+  }
+  vitSeq = 1; vitimas = [];
+  let tent = 0;
+  while (vitimas.length < 7 && tent++ < 500) {
+    const i = idx(5 + rnd(21), rnd(ROWS));
+    if (g.tipo[i] !== BLOQ && !vitimas.some(v => v.idx === i)) vitimas.push(novaVitima(i));
+  }
+  inicioCenario('Cenário aleatório gerado.');
+}
+function rnd(n) { return Math.floor(Math.random() * n); }
+function novaVitima(i) { return { id: vitSeq++, idx: i, resgatada: false, por: null }; }
+function inicioCenario(msg) {
+  g.tipo[base] = LIVRE;
+  resetDrones();
+  rodando = false; concluida = false; tempoMissao = 0; recalculos = 0; banner('');
+  document.getElementById('play').textContent = '▶ Iniciar missão';
+  logEl.innerHTML = '';
+  log(msg, 'info');
+  replanejar('Plano inicial', true);
+}
+
+/* ---------- Planejamento ---------- */
+function nomeVit(id) { return 'V' + id; }
+function replanejar(motivo, logar) {
+  const t0 = performance.now();
+  const res = planejarMissao(g, drones, vitimas, base, cfg);
+  const ms = performance.now() - t0;
+  ultimo = res; ultimo.ms = ms; recalculos++;
+
+  // vítimas inacessíveis ou fora do alcance máximo
+  for (const v of vitimas) {
+    const volta = res.voltar.dist[v.idx];
+    v.inacessivel = !isFinite(volta);
+    v.foraAlcance = !v.inacessivel && 2 * volta > (100 - cfg.reserva) / 100 * cfg.alcance;
+  }
+
+  const resumo = [];
+  for (const d of drones) {
+    const p = res.plano.get(d.id);
+    if (!p) continue;
+    const origem = d.prox >= 0 ? d.prox : d.pos;
+    d.missao = p;
+    d.rota = p.rota.slice();
+    if (d.rota[0] === origem) d.rota.shift();
+    d.alerta = '';
+    if (p.tipo === 'vitima') {
+      d.estado = 'indo';
+      resumo.push(d.nome.slice(0, 2) + '→' + nomeVit(p.alvo));
+    } else {
+      if (origem === base && d.prox < 0) {
+        d.estado = d.bateria < 100 ? 'carregando' : 'parado';
+      } else {
+        d.estado = 'voltando';
+        if (p.rota.length === 0) { d.alerta = 'isolado'; }
+        else if (p.custo > d.bateria / 100 * cfg.alcance) { d.alerta = 'emergencia'; }
+      }
+      resumo.push(d.nome.slice(0, 2) + '→base');
+    }
+  }
+  if (logar && motivo) {
+    log(motivo + ' → recalculado em ' + ms.toFixed(2) + ' ms (' + res.explorados + ' vértices). ' + resumo.join(', '), 'info');
+    for (const d of drones) {
+      if (d.alerta === 'emergencia') log(d.nome + ': bateria NÃO cobre a volta! Retorno de emergência.', 'danger');
+      if (d.alerta === 'isolado') log(d.nome + ': cercado por zonas de exclusão, sem rota até a base.', 'danger');
+    }
+  }
+  atualizarMetricas();
+}
+
+/* ---------- Loop de simulação ---------- */
+function tick(dt) {
+  if (!rodando) return;
+  if (!concluida) tempoMissao += dt;
+  for (const d of drones) {
+    if (!d.ativo || d.estado === 'caido') continue;
+    if (d.estado === 'carregando') {
+      d.bateria = Math.min(100, d.bateria + 7 * cfg.vel * dt);
+      if (d.bateria >= 100) { d.estado = 'parado'; log(d.nome + ' recarregado (100%).', 'ok'); replanejar(d.nome + ' pronto para decolar', true); }
+      continue;
+    }
+    if (d.prox < 0 && d.rota.length === 0 && (d.estado === 'indo' || (d.estado === 'voltando' && d.pos === base))) { chegou(d); continue; }
+    if (d.prox < 0 && d.rota.length > 0) { d.prox = d.rota.shift(); d.t = 0; }
+    if (d.prox >= 0) {
+      d.t += cfg.vel * dt;
+      if (d.t >= 1) {
+        const w = pesoAresta(d.pos, d.prox);
+        d.bateria -= w / cfg.alcance * 100;
+        d.voado += w;
+        d.pos = d.prox; d.prox = -1; d.t = 0;
+        if (d.bateria <= 0) {
+          d.bateria = 0; d.estado = 'caido'; d.rota = [];
+          log(d.nome + ' ficou sem bateria e fez pouso de emergência na célula (' + cr(d.pos).join(',') + ').', 'danger');
+          replanejar('Drone perdido', true);
+          continue;
+        }
+        if (d.rota.length === 0) chegou(d);
+      }
+    }
+  }
+  verificarConclusao();
+}
+function chegou(d) {
+  const m = d.missao;
+  if (m && m.tipo === 'vitima') {
+    const v = vitimas.find(x => x.id === m.alvo);
+    if (v && v.idx === d.pos && !v.resgatada) {
+      v.resgatada = true; v.por = d.id;
+      log(d.nome + ' chegou à vítima ' + nomeVit(v.id) + ': posição enviada à equipe de solo. Bateria ' + Math.round(d.bateria) + '%.', 'ok');
+    }
+    replanejar(d.nome + ' livre', true);
+  } else if (d.pos === base) {
+    d.estado = d.bateria < 100 ? 'carregando' : 'parado';
+    log(d.nome + ' pousou na base com ' + Math.round(d.bateria) + '% de bateria.', 'info');
+    replanejar(d.nome + ' na base', false);
+  } else {
+    replanejar(d.nome + ' sem destino', false);
+  }
+}
+function verificarConclusao() {
+  if (concluida) return;
+  const atendiveis = vitimas.filter(v => !v.resgatada && !v.inacessivel && !v.foraAlcance);
+  const vivos = drones.filter(d => d.ativo && d.estado !== 'caido');
+  const todosEmCasa = vivos.every(d => d.pos === base && d.prox < 0 && (d.estado === 'parado' || d.estado === 'carregando'));
+  if (vitimas.length && vivos.length && atendiveis.length === 0 && todosEmCasa) {
+    concluida = true;
+    const ok = vitimas.filter(v => v.resgatada).length;
+    const falta = vitimas.length - ok;
+    const msg = '✅ Missão concluída: ' + ok + '/' + vitimas.length + ' vítimas em ' + Math.round(tempoMissao) + ' s' + (falta ? ' · ⚠ ' + falta + ' inacessível(is)/fora de alcance' : '');
+    log(msg, 'ok');
+    banner(msg);
+  }
+}
+
+/* ---------- Interação com o mapa ---------- */
+const canvas = document.getElementById('mapa');
+const ctx = canvas.getContext('2d');
+let cel = 30, ferramenta = 'bloq', pintando = false, mudancas = 0, modoPintura = null;
+
+function protegida(i) {
+  if (i === base) return true;
+  if (vitimas.some(v => v.idx === i && !v.resgatada)) return true;
+  return drones.some(d => d.pos === i || d.prox === i);
+}
+function celulaDoEvento(e) {
+  const r = canvas.getBoundingClientRect();
+  const c = Math.floor((e.clientX - r.left) / r.width * COLS);
+  const l = Math.floor((e.clientY - r.top) / r.height * ROWS);
+  if (c < 0 || l < 0 || c >= COLS || l >= ROWS) return -1;
+  return idx(c, l);
+}
+function pintarCelula(i) {
+  if (i < 0) return false;
+  if (ferramenta === 'bloq' || ferramenta === 'turb') {
+    const alvo = ferramenta === 'bloq' ? BLOQ : TURB;
+    if (modoPintura === null) modoPintura = g.tipo[i] === alvo ? LIVRE : alvo;   // clicar de novo apaga
+    if (modoPintura === BLOQ && protegida(i)) return false;
+    if (g.tipo[i] === modoPintura) return false;
+    g.tipo[i] = modoPintura; return true;
+  }
+  if (ferramenta === 'borracha') {
+    if (g.tipo[i] === LIVRE) return false;
+    g.tipo[i] = LIVRE; return true;
+  }
+  return false;
+}
+canvas.addEventListener('pointerdown', e => {
+  const i = celulaDoEvento(e); if (i < 0) return;
+  canvas.setPointerCapture(e.pointerId);
+  if (ferramenta === 'vitima') {
+    const ex = vitimas.findIndex(v => v.idx === i);
+    if (ex >= 0) { vitimas.splice(ex, 1); log('Vítima removida.', 'info'); }
+    else if (i !== base) { g.tipo[i] = g.tipo[i] === BLOQ ? LIVRE : g.tipo[i]; const v = novaVitima(i); vitimas.push(v); log('🆘 Nova vítima ' + nomeVit(v.id) + ' em (' + cr(i).join(',') + ').', 'warn'); }
+    concluida = false; banner('');
+    replanejar('Vítimas alteradas', true); return;
+  }
+  if (ferramenta === 'base') {
+    if (drones.some(d => d.estado === 'indo' || d.estado === 'voltando') && rodando) { /* permitido: drones se adaptam */ }
+    if (vitimas.some(v => v.idx === i)) return;
+    base = i; g.tipo[i] = LIVRE;
+    for (const d of drones) if (d.estado === 'carregando' || d.estado === 'parado') d.estado = 'voltando';
+    concluida = false; banner('');
+    replanejar('🏠 Base movida para (' + cr(i).join(',') + ')', true); return;
+  }
+  pintando = true; mudancas = 0; modoPintura = null;
+  if (pintarCelula(i)) { mudancas++; replanejar(null, false); }
+});
+canvas.addEventListener('pointermove', e => {
+  const i = celulaDoEvento(e);
+  mostrarHover(i);
+  if (!pintando) return;
+  if (pintarCelula(i)) { mudancas++; replanejar(null, false); }
+});
+canvas.addEventListener('pointerup', () => {
+  if (pintando && mudancas > 0) {
+    const nome = modoPintura === BLOQ ? '🚫 Zona de exclusão' : modoPintura === TURB ? '🌧️ Chuva/fumaça' : '🧽 Área liberada';
+    concluida = false; banner('');
+    replanejar(nome + ' (' + mudancas + ' célula' + (mudancas > 1 ? 's' : '') + ')', true);
+  }
+  pintando = false; modoPintura = null;
+});
+canvas.addEventListener('pointerleave', () => { document.getElementById('hover').textContent = 'Passe o mouse sobre o mapa para ver o custo calculado pelo Dijkstra até cada célula.'; });
+
+function mostrarHover(i) {
+  if (i < 0 || !ultimo) return;
+  const d = drones.find(x => x.id === selecionado);
+  const ex = ultimo.execucoes.get(selecionado);
+  const [c, r] = cr(i);
+  const tipo = g.tipo[i] === BLOQ ? 'zona de exclusão (vértice removido)' : g.tipo[i] === TURB ? 'chuva/fumaça (peso ×3)' : 'céu livre';
+  let txt = 'Célula (' + c + ',' + r + ') · ' + tipo;
+  if (ex) {
+    const v = ex.dist[i];
+    txt += ' · custo a partir do ' + d.nome.slice(0, 2) + ': ' + (isFinite(v) ? v.toFixed(1) + ' (' + (v / cfg.alcance * 100).toFixed(0) + '% de bateria)' : '∞ inalcançável');
+    if (ex.ordem[i] >= 0) txt += ' · finalizado na ' + (ex.ordem[i] + 1) + 'ª iteração';
+  }
+  document.getElementById('hover').textContent = txt;
+}
+
+/* ---------- Eventos ---------- */
+document.getElementById('evFogo').onclick = () => {
+  // escolhe um ponto no meio da rota de algum drone em voo
+  const voando = drones.filter(d => d.rota.length > 4);
+  let centro;
+  if (voando.length) { const d = voando[rnd(voando.length)]; centro = d.rota[Math.floor(d.rota.length / 2)]; }
+  else centro = idx(6 + rnd(18), rnd(ROWS));
+  const [c0, r0] = cr(centro); let n = 0;
+  for (let r = r0 - 1; r <= r0 + 1; r++) for (let c = c0 - 1; c <= c0 + 1; c++) {
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) continue;
+    const i = idx(c, r); if (!protegida(i) && g.tipo[i] !== BLOQ) { g.tipo[i] = BLOQ; n++; }
+  }
+  concluida = false; banner('');
+  log('🔥 EVENTO: nova zona de exclusão em (' + c0 + ',' + r0 + ') bem na rota!', 'danger');
+  replanejar('Desvio automático', true);
+};
+document.getElementById('evChuva').onclick = () => {
+  const c0 = 4 + rnd(18), r0 = rnd(ROWS - 4);
+  for (let r = r0; r < r0 + 5; r++) for (let c = c0; c < c0 + 4; c++) if (c < COLS && g.tipo[idx(c, r)] === LIVRE) g.tipo[idx(c, r)] = TURB;
+  log('🌧️ EVENTO: frente de chuva em (' + c0 + ',' + r0 + '): consumo ×3 na região.', 'warn');
+  replanejar('Pesos alterados', true);
+};
+document.getElementById('evVit').onclick = () => {
+  for (let k = 0; k < 300; k++) {
+    const i = idx(4 + rnd(22), rnd(ROWS));
+    if (g.tipo[i] !== BLOQ && i !== base && !vitimas.some(v => v.idx === i)) {
+      const v = novaVitima(i); vitimas.push(v);
+      log('🆘 Novo chamado: vítima ' + nomeVit(v.id) + ' em (' + cr(i).join(',') + ').', 'warn');
+      concluida = false; banner('');
+      replanejar('Nova vítima', true); return;
+    }
+  }
+};
+document.getElementById('cenPadrao').onclick = cenarioPadrao;
+document.getElementById('cenAleat').onclick = cenarioAleatorio;
+document.getElementById('play').onclick = e => {
+  rodando = !rodando;
+  e.target.textContent = rodando ? '⏸ Pausar' : '▶ Continuar';
+  log(rodando ? 'Missão em andamento.' : 'Simulação pausada.', 'info');
+};
+document.querySelectorAll('#tools .tool').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tools .tool').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); ferramenta = b.dataset.t;
+});
+document.getElementById('heat').onchange = e => { mostrarCalor = e.target.checked; };
+function ligarSlider(id, chave, fmt, replan) {
+  const el = document.getElementById(id), out = document.getElementById('v' + id.slice(1));
+  el.oninput = () => { cfg[chave] = +el.value; out.textContent = fmt(+el.value); if (replan) { concluida = false; banner(''); replanejar(null, false); } };
+  el.onchange = () => { if (replan) replanejar('Parâmetro alterado (' + chave + ' = ' + el.value + ')', true); };
+}
+ligarSlider('cVel', 'vel', v => v + ' cél/s', false);
+ligarSlider('cRes', 'reserva', v => v + '%', true);
+ligarSlider('cAlc', 'alcance', v => '' + v, true);
+
+/* ---------- Painel dos drones ---------- */
+const dronesUI = document.getElementById('dronesUI');
+function montarDronesUI() {
+  dronesUI.innerHTML = '';
+  for (const d of drones) {
+    const el = document.createElement('div');
+    el.className = 'drone'; el.id = 'dr' + d.id;
+    el.innerHTML =
+      '<div class="top"><span class="dot" style="background:' + d.cor + '"></span>' + d.nome +
+      '<span class="st" id="st' + d.id + '"></span></div>' +
+      '<div class="row">🔋<input type="range" min="0" max="100" id="bt' + d.id + '"><span class="bat" id="bv' + d.id + '"></span>' +
+      '<button class="btn sm danger" id="pn' + d.id + '">Pane</button></div>';
+    dronesUI.appendChild(el);
+    el.onclick = ev => { if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'BUTTON') return; selecionado = d.id; };
+    const sl = el.querySelector('#bt' + d.id);
+    sl.oninput = () => {
+      d.bateria = +sl.value;
+      if (d.estado === 'caido' && d.bateria > 0 && d.ativo) d.estado = 'parado';
+      if (d.estado === 'carregando' && d.bateria >= 100) d.estado = 'parado';
+      concluida = false; banner('');
+      replanejar(null, false);
+    };
+    sl.onchange = () => replanejar('🔋 Bateria do ' + d.nome + ' ajustada para ' + sl.value + '%', true);
+    el.querySelector('#pn' + d.id).onclick = () => {
+      d.ativo = !d.ativo;
+      if (!d.ativo) { d.prox = -1; d.t = 0; d.rota = []; d.estado = 'inativo'; log('⚠️ ' + d.nome + ' entrou em PANE. Missão redistribuída.', 'danger'); }
+      else { d.estado = d.bateria > 0 ? 'parado' : 'caido'; log(d.nome + ' voltou a operar.', 'ok'); }
+      concluida = false; banner('');
+      replanejar('Enxame alterado', true);
+    };
+  }
+}
+const nomesEstado = { parado: 'na base', indo: 'a caminho', voltando: 'retornando', carregando: 'recarregando', caido: 'sem bateria', inativo: 'em pane' };
+function atualizarDronesUI() {
+  for (const d of drones) {
+    document.getElementById('dr' + d.id).classList.toggle('sel', d.id === selecionado);
+    let st = nomesEstado[d.estado] || d.estado;
+    if (d.estado === 'indo' && d.missao) st = '→ ' + nomeVit(d.missao.alvo);
+    if (d.alerta === 'emergencia') st = '⚠ emergência';
+    if (d.alerta === 'isolado') st = '⚠ isolado';
+    const s = document.getElementById('st' + d.id); s.textContent = st;
+    s.style.color = d.alerta || d.estado === 'caido' || d.estado === 'inativo' ? '#fca5a5' : d.estado === 'indo' ? d.cor : '';
+    const sl = document.getElementById('bt' + d.id);
+    if (document.activeElement !== sl) sl.value = Math.round(d.bateria);
+    document.getElementById('bv' + d.id).textContent = Math.round(d.bateria) + '%';
+    const pn = document.getElementById('pn' + d.id);
+    pn.textContent = d.ativo ? 'Pane' : 'Religar'; pn.classList.toggle('on', !d.ativo);
+  }
+}
+function atualizarMetricas() {
+  const ok = vitimas.filter(v => v.resgatada).length;
+  document.getElementById('mVit').textContent = ok + '/' + vitimas.length;
+  document.getElementById('mRecalc').textContent = recalculos;
+  if (ultimo) {
+    document.getElementById('mMs').textContent = ultimo.ms.toFixed(2) + ' ms';
+    document.getElementById('mNos').textContent = ultimo.explorados.toLocaleString('pt-BR');
+  }
+  let arestas = 0;
+  for (let u = 0; u < g.tipo.length; u++) if (g.tipo[u] !== BLOQ) vizinhos(g, u, () => arestas++);
+  document.getElementById('mArestas').textContent = (arestas / 2).toLocaleString('pt-BR');
+}
+
+/* ---------- Log e banner ---------- */
+const logEl = document.getElementById('log');
+function log(msg, tipo) {
+  const el = document.createElement('div');
+  el.className = tipo || 'info';
+  const s = Math.floor(tempoMissao), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+  el.innerHTML = '<span class="tm">' + mm + ':' + ss + '</span>';
+  el.appendChild(document.createTextNode(msg));
+  logEl.prepend(el);
+  while (logEl.children.length > 70) logEl.lastChild.remove();
+}
+function banner(msg) {
+  const b = document.getElementById('banner');
+  b.textContent = msg; b.style.display = msg ? 'block' : 'none';
+}
+
+/* ---------- Renderização (Canvas 2D) ---------- */
+function redimensionar() {
+  const w = canvas.parentElement.clientWidth;
+  cel = w / COLS;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(cel * ROWS * dpr);
+  canvas.style.height = (cel * ROWS) + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', redimensionar);
+
+function centro(i) { const [c, r] = cr(i); return [(c + .5) * cel, (r + .5) * cel]; }
+function posDrone(d) {
+  const [x1, y1] = centro(d.pos);
+  if (d.prox < 0) return [x1, y1];
+  const [x2, y2] = centro(d.prox);
+  return [x1 + (x2 - x1) * d.t, y1 + (y2 - y1) * d.t];
+}
+
+function desenhar(tempo) {
+  const W = cel * COLS, H = cel * ROWS;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0c1527'; ctx.fillRect(0, 0, W, H);
+
+  // mapa de calor do Dijkstra
+  const ex = mostrarCalor && ultimo ? ultimo.execucoes.get(selecionado) : null;
+  let maxD = 1;
+  if (ex) for (let i = 0; i < ex.dist.length; i++) if (isFinite(ex.dist[i])) maxD = Math.max(maxD, ex.dist[i]);
+
+  for (let i = 0; i < g.tipo.length; i++) {
+    const [c, r] = cr(i), x = c * cel, y = r * cel;
+    ctx.fillStyle = '#13203a';
+    ctx.fillRect(x + 1, y + 1, cel - 2, cel - 2);
+    if (ex && isFinite(ex.dist[i])) {
+      const f = ex.dist[i] / maxD;
+      ctx.fillStyle = 'hsla(' + (190 - 190 * f) + ',90%,55%,0.42)';
+      ctx.fillRect(x + 1, y + 1, cel - 2, cel - 2);
+    }
+    if (g.tipo[i] === TURB) {
+      ctx.fillStyle = 'rgba(167,139,250,.33)'; ctx.fillRect(x + 1, y + 1, cel - 2, cel - 2);
+      ctx.strokeStyle = 'rgba(196,181,253,.45)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let k = 0; k < 3; k++) { const o = (k + 1) * cel / 4; ctx.moveTo(x + o - 3, y + 4); ctx.lineTo(x + o - 7, y + cel - 4); }
+      ctx.stroke();
+    } else if (g.tipo[i] === BLOQ) {
+      ctx.fillStyle = 'rgba(239,68,68,.42)'; ctx.fillRect(x + 1, y + 1, cel - 2, cel - 2);
+      ctx.strokeStyle = 'rgba(254,202,202,.55)'; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.moveTo(x + cel * .3, y + cel * .3); ctx.lineTo(x + cel * .7, y + cel * .7);
+      ctx.moveTo(x + cel * .7, y + cel * .3); ctx.lineTo(x + cel * .3, y + cel * .7); ctx.stroke();
+    }
+    if (ex && mostrarCalor && isFinite(ex.dist[i]) && cel > 26) {
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = (cel * .28) + 'px JetBrains Mono, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(ex.dist[i].toFixed(0), x + cel / 2, y + cel / 2);
+    }
+  }
+
+  // base
+  { const [x, y] = centro(base); const s = cel * .82;
+    ctx.fillStyle = 'rgba(34,197,94,.25)'; ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
+    rr(x - s / 2, y - s / 2, s, s, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#bbf7d0'; ctx.font = 'bold ' + (cel * .42) + 'px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', x, y + 1); }
+
+  // rotas
+  for (const d of drones) {
+    if (!d.ativo || d.estado === 'caido') continue;
+    const pts = [posDrone(d)];
+    if (d.prox >= 0) pts.push(centro(d.prox));
+    for (const i of d.rota) pts.push(centro(i));
+    if (pts.length < 2) continue;
+    ctx.strokeStyle = d.cor; ctx.lineWidth = d.id === selecionado ? 3.2 : 2.2;
+    ctx.globalAlpha = .9;
+    ctx.setLineDash(d.missao && d.missao.tipo === 'base' ? [6, 6] : []);
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+
+  // vítimas
+  for (const v of vitimas) {
+    const [x, y] = centro(v.idx);
+    if (v.resgatada) {
+      ctx.fillStyle = '#16a34a'; circ(x, y, cel * .3); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (cel * .36) + 'px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✓', x, y + 1);
+      continue;
+    }
+    const pulso = .5 + .5 * Math.sin(tempo / 260 + v.id);
+    const cor = v.inacessivel ? '#64748b' : '#f59e0b';
+    ctx.strokeStyle = cor; ctx.globalAlpha = .35 + .4 * pulso; ctx.lineWidth = 2;
+    circ(x, y, cel * (.34 + .12 * pulso)); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = cor; circ(x, y, cel * .26); ctx.fill();
+    if (v.foraAlcance) { ctx.strokeStyle = '#fca5a5'; ctx.setLineDash([3, 3]); circ(x, y, cel * .46); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.fillStyle = '#1c1206'; ctx.font = 'bold ' + (cel * .26) + 'px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(v.inacessivel ? '?' : 'V' + v.id, x, y + 1);
+  }
+
+  // drones
+  drones.forEach((d, k) => {
+    let [x, y] = posDrone(d);
+    const naBase = d.pos === base && d.prox < 0;
+    if (naBase) { const off = [[-.36, -.36], [.36, -.36], [0, .4]][k]; x += off[0] * cel; y += off[1] * cel; }
+    const R = cel * (naBase ? .22 : .3);
+    if (d.id === selecionado) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; circ(x, y, R + 6); ctx.stroke(); }
+    const morto = !d.ativo || d.estado === 'caido';
+    ctx.fillStyle = morto ? '#475569' : d.cor; circ(x, y, R); ctx.fill();
+    // anel de bateria
+    const b = Math.max(0, d.bateria) / 100;
+    ctx.strokeStyle = b > .5 ? '#22c55e' : b > .2 ? '#f59e0b' : '#ef4444'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, R + 2.5, -Math.PI / 2, -Math.PI / 2 + b * Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = morto ? '#e2e8f0' : '#0a1120'; ctx.font = 'bold ' + (cel * .3) + 'px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(morto ? '✕' : String(d.id), x, y + 1);
+    if (d.alerta) { ctx.fillStyle = '#ef4444'; ctx.font = 'bold ' + (cel * .4) + 'px Inter, sans-serif'; ctx.fillText('!', x + R + 6, y - R); }
+  });
+}
+function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+let antes = performance.now(), ultUI = 0;
+function loop(agora) {
+  const dt = Math.min(.1, (agora - antes) / 1000); antes = agora;
+  tick(dt);
+  desenhar(agora);
+  if (agora - ultUI > 100) {
+    atualizarDronesUI(); ultUI = agora;
+    document.getElementById('mTempo').textContent = Math.round(tempoMissao) + ' s';
+    document.getElementById('mVit').textContent = vitimas.filter(v => v.resgatada).length + '/' + vitimas.length;
+  }
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   GRAFO DIDÁTICO (seção 2)
+   ===================================================================== */
+const MINI_NOS = { S: [70, 150, 'Base'], A: [210, 60, 'A'], B: [210, 240, 'B'], C: [365, 60, 'C'], D: [365, 240, 'D'], V: [495, 150, 'Vítima'] };
+const MINI_AR = [['S', 'A', 4], ['S', 'B', 2], ['A', 'B', 1], ['A', 'C', 5], ['B', 'D', 9], ['C', 'D', 2], ['C', 'V', 6], ['D', 'V', 3]];
+let passos = [], passoAtual = 0, autoTimer = null;
+const rot = n => n === 'S' ? 'Base' : n === 'V' ? 'Vítima' : n;
+
+function gerarPassos() {
+  const bloqC = document.getElementById('mBlockC').checked, storm = document.getElementById('mStorm').checked;
+  const nos = Object.keys(MINI_NOS).filter(n => !(bloqC && n === 'C'));
+  const ar = MINI_AR.filter(a => nos.includes(a[0]) && nos.includes(a[1])).map(a => (a[0] === 'D' && a[1] === 'V' && storm) ? ['D', 'V', 9] : a);
+  const adj = {}; nos.forEach(n => adj[n] = []);
+  ar.forEach(([a, b, w]) => { adj[a].push([b, w]); adj[b].push([a, w]); });
+  const dist = {}, prev = {}, fech = {};
+  nos.forEach(n => { dist[n] = Infinity; prev[n] = null; fech[n] = false; });
+  let fila = [];
+  const P = [];
+  const snap = (msg, extra) => P.push(Object.assign({ msg: msg, dist: Object.assign({}, dist), prev: Object.assign({}, prev), fech: Object.assign({}, fech), fila: fila.slice().sort((a, b) => a[1] - b[1]), ar: ar, bloqC: bloqC }, extra || {}));
+
+  dist.S = 0; fila.push(['S', 0]);
+  snap('<b>Início.</b> A distância da Base é 0 e a de todos os outros vértices é ∞ (desconhecida). A Base entra na fila de prioridade.');
+  while (fila.length) {
+    fila.sort((a, b) => a[1] - b[1]);
+    const [u, d] = fila.shift();
+    if (fech[u]) { snap('Retira (' + rot(u) + ', ' + d + '), mas <b>' + rot(u) + '</b> já foi finalizado com custo menor. Entrada antiga descartada.', { atual: u }); continue; }
+    fech[u] = true;
+    snap('Retira <b>' + rot(u) + '</b> da fila: é o vértice aberto mais barato (custo ' + d + '). Essa distância agora é <b>definitiva</b>.', { atual: u });
+    for (const [v, w] of adj[u]) {
+      if (fech[v]) continue;
+      const nd = d + w, antigo = dist[v];
+      if (nd < antigo) {
+        dist[v] = nd; prev[v] = u; fila.push([v, nd]);
+        snap('Relaxa <b>' + rot(u) + ' → ' + rot(v) + '</b>: ' + d + ' + ' + w + ' = <b>' + nd + '</b>, menor que ' + (antigo === Infinity ? '∞' : antigo) + '. Atualiza ' + rot(v) + ' (veio de ' + rot(u) + ').', { atual: u, aresta: [u, v], melhorou: true });
+      } else {
+        snap('Testa <b>' + rot(u) + ' → ' + rot(v) + '</b>: ' + d + ' + ' + w + ' = ' + nd + ', que não é melhor que ' + antigo + '. Mantém.', { atual: u, aresta: [u, v], melhorou: false });
+      }
+    }
+  }
+  const cam = []; for (let v = 'V'; v; v = prev[v]) cam.unshift(v);
+  snap('<b>Fim!</b> Rota ótima: ' + cam.map(rot).join(' → ') + ' com custo total <b>' + dist.V + '</b>. Seguimos “anterior” de trás para frente para montar o caminho.', { caminho: cam });
+  passos = P; passoAtual = 0; renderMini();
+}
+
+function renderMini() {
+  const p = passos[passoAtual], svg = document.getElementById('miniSvg');
+  const naRota = (a, b) => p.caminho && p.caminho.some((x, k) => k > 0 && ((p.caminho[k - 1] === a && x === b) || (p.caminho[k - 1] === b && x === a)));
+  const naArvore = (a, b) => p.prev[b] === a || p.prev[a] === b;
+  let h = '';
+  for (const [a, b, w] of p.ar) {
+    const [x1, y1] = MINI_NOS[a], [x2, y2] = MINI_NOS[b];
+    const ativa = p.aresta && ((p.aresta[0] === a && p.aresta[1] === b) || (p.aresta[0] === b && p.aresta[1] === a));
+    let cor = '#334766', lw = 2.5;
+    if (naArvore(a, b)) { cor = '#38bdf8'; lw = 3.5; }
+    if (ativa) { cor = p.melhorou ? '#22c55e' : '#ef4444'; lw = 5; }
+    if (naRota(a, b)) { cor = '#facc15'; lw = 6; }
+    const tempestade = a === 'D' && b === 'V' && w === 9;
+    h += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + cor + '" stroke-width="' + lw + '" stroke-linecap="round"' + (tempestade ? ' stroke-dasharray="8 5"' : '') + '/>';
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    h += '<circle cx="' + mx + '" cy="' + my + '" r="13" fill="#0a1120" stroke="' + (tempestade ? '#a78bfa' : '#22314f') + '"/><text x="' + mx + '" y="' + (my + 4.5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="' + (tempestade ? '#c4b5fd' : '#e8eef8') + '" font-family="JetBrains Mono">' + w + '</text>';
+  }
+  for (const n in MINI_NOS) {
+    const [x, y, nome] = MINI_NOS[n];
+    if (p.bloqC && n === 'C') {
+      h += '<circle cx="' + x + '" cy="' + y + '" r="24" fill="rgba(239,68,68,.2)" stroke="#ef4444" stroke-dasharray="5 4" stroke-width="2"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" fill="#fca5a5" font-weight="700">🚫 C</text>';
+      continue;
+    }
+    let fill = '#15223b', stroke = '#38506f';
+    if (p.fila.some(f => f[0] === n)) stroke = '#38bdf8';
+    if (p.fech[n]) { fill = '#14532d'; stroke = '#22c55e'; }
+    if (p.atual === n) { fill = '#713f12'; stroke = '#facc15'; }
+    const r = nome.length > 1 ? 30 : 24;
+    h += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3"/>';
+    h += '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="' + (nome.length > 1 ? 12 : 16) + '" font-weight="700" fill="#e8eef8" font-family="Inter">' + nome + '</text>';
+    const dv = p.dist[n], ty = y < 150 ? y - (r + 10) : y + r + 20;
+    h += '<text x="' + x + '" y="' + ty + '" text-anchor="middle" font-size="13" font-family="JetBrains Mono" fill="' + (p.fech[n] ? '#86efac' : '#9fb0c8') + '">d=' + (dv === Infinity ? '∞' : dv) + '</text>';
+  }
+  svg.innerHTML = h;
+  document.getElementById('miniMsg').innerHTML = p.msg;
+  document.getElementById('mCount').textContent = 'passo ' + (passoAtual + 1) + ' / ' + passos.length;
+  let t = '<tr><th>Vértice</th><th>dist</th><th>anterior</th><th>status</th></tr>';
+  for (const n in MINI_NOS) {
+    if (p.bloqC && n === 'C') { t += '<tr><td>C</td><td colspan="3" class="bad">removido (zona de exclusão)</td></tr>'; continue; }
+    const st = p.fech[n] ? '<span class="ok">✔ definitivo</span>' : p.fila.some(f => f[0] === n) ? '<span style="color:var(--accent)">na fila</span>' : '<span style="color:var(--muted)">não visto</span>';
+    t += '<tr' + (p.atual === n ? ' style="background:rgba(250,204,21,.08)"' : '') + '><td><b>' + rot(n) + '</b></td><td class="mono">' + (p.dist[n] === Infinity ? '∞' : p.dist[n]) + '</td><td class="mono">' + (p.prev[n] ? rot(p.prev[n]) : '–') + '</td><td>' + st + '</td></tr>';
+  }
+  document.getElementById('miniTbl').innerHTML = t;
+  document.getElementById('miniFila').innerHTML = p.fila.length ? p.fila.map(f => '<span>(' + rot(f[0]) + ', ' + f[1] + ')</span>').join('') : '<span style="border-color:var(--border);color:var(--muted)">vazia</span>';
+}
+document.getElementById('mNext').onclick = () => { if (passoAtual < passos.length - 1) { passoAtual++; renderMini(); } };
+document.getElementById('mPrev').onclick = () => { if (passoAtual > 0) { passoAtual--; renderMini(); } };
+document.getElementById('mReset').onclick = () => { pararAuto(); passoAtual = 0; renderMini(); };
+document.getElementById('mAuto').onclick = () => {
+  if (autoTimer) { pararAuto(); return; }
+  document.getElementById('mAuto').textContent = '⏸ Parar';
+  autoTimer = setInterval(() => { if (passoAtual < passos.length - 1) { passoAtual++; renderMini(); } else pararAuto(); }, 1300);
+};
+function pararAuto() { clearInterval(autoTimer); autoTimer = null; document.getElementById('mAuto').textContent = '▶▶ Automático'; }
+document.getElementById('mBlockC').onchange = () => { pararAuto(); gerarPassos(); };
+document.getElementById('mStorm').onchange = () => { pararAuto(); gerarPassos(); };
+
+/* =====================================================================
+   CÓDIGO REAL (seção 3) — lido das funções em execução
+   ===================================================================== */
+const FONTES = { dijkstra: dijkstra, MinHeap: MinHeap, vizinhos: vizinhos, planejarMissao: planejarMissao, caminho: caminho };
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = 'const|let|var|function|return|for|while|if|else|continue|break|new|class|of|this|constructor|get|true|false|null';
+const TOK = new RegExp("('[^']*'|\\b(?:" + KW + ")\\b|\\b\\d+(?:\\.\\d+)?\\b)", 'g');
+function destacar(src) {
+  return src.split('\n').map(linha => {
+    const i = linha.indexOf('//');
+    const codigo = i >= 0 ? linha.slice(0, i) : linha, com = i >= 0 ? linha.slice(i) : '';
+    const html = esc(codigo).replace(TOK, m => {
+      if (m[0] === "'") return '<span class="s">' + m + '</span>';
+      if (/^\d/.test(m)) return '<span class="n">' + m + '</span>';
+      return '<span class="k">' + m + '</span>';
+    });
+    return html + (com ? '<span class="c">' + esc(com) + '</span>' : '');
+  }).join('\n');
+}
+function mostrarCodigo(nome) { document.getElementById('codeView').innerHTML = destacar(FONTES[nome].toString()); }
+document.querySelectorAll('#codeTabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#codeTabs button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); mostrarCodigo(b.dataset.f);
+});
+
+/* ---------- Navegação ---------- */
+document.querySelectorAll('nav a.lnk, a.btn[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const alvo = document.querySelector(a.getAttribute('href'));
+  if (alvo) { e.preventDefault(); alvo.scrollIntoView({ behavior: 'smooth' }); }
+}));
+const secs = [...document.querySelectorAll('section[id]')];
+window.addEventListener('scroll', () => {
+  let atual = secs[0].id;
+  for (const s of secs) if (s.getBoundingClientRect().top < 120) atual = s.id;
+  document.querySelectorAll('nav a.lnk').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + atual));
+});
+
+/* ---------- Inicialização ---------- */
+montarDronesUI();
+redimensionar();
+cenarioPadrao();
+gerarPassos();
+mostrarCodigo('dijkstra');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
